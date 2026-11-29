@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AI_RESPONSE_SCHEMAS } from '@/services/ai/schemas';
-import { runAiRequest } from '@/services/ai/client';
+import { runAiRequest, clearAiCache } from '@/services/ai/client';
 import { AiError, type AiSettings } from '@/types/ai';
 
 const SETTINGS: AiSettings = {
@@ -31,7 +31,10 @@ describe('AI Response Validation', () => {
 });
 
 describe('AI Client', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); });
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    clearAiCache();
+  });
 
   function mockResponse(status: number, body: unknown) {
     return {
