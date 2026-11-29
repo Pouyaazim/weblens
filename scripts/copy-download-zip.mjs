@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const outDir = '.output';

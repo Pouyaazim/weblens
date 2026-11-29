@@ -5,7 +5,7 @@ import { AiError, type AiSettings } from '@/types/ai';
 
 const SETTINGS: AiSettings = {
   enabled: true,
-  apiKey: 'test-key',
+  apiKey: 'sk-or-test-key',
   model: 'test/model',
   fallbackModel: '',
   language: 'fa',
