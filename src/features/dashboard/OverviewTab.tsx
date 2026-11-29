@@ -1,16 +1,18 @@
 import { useAnalysisStore } from '@/stores/analysis';
 import { Card } from '@/components/ui/Card';
 import { ScoreGauge, ScoreBar } from '@/components/charts/ScoreGauge';
-import { SeverityBadge } from '@/components/shared/Badges';
+import { SeverityBadge, Chip, ConfidenceBadge } from '@/components/shared/Badges';
 import { formatDateFa, formatNumberFa } from '@/utils/format';
 import type { Severity } from '@/types/analysis';
+import { INTENT_FA } from '@/engines/content/intelligence';
 
 export function OverviewTab() {
   const { result } = useAnalysisStore();
   if (!result) return null;
-  const { scores, summary, recommendations } = result;
+  const { scores, summary, recommendations, actionPlan, coverage, insight, limitations } = result;
   const topRecs = recommendations.slice(0, 5);
   const severities: Severity[] = ['critical', 'high', 'medium', 'low'];
+  const immediate = actionPlan.find((g) => g.key === 'immediate');
 
   return (
     <div className="wl-rise space-y-4">
@@ -24,7 +26,14 @@ export function OverviewTab() {
             <ScoreBar score={scores.metadata} label="متادیتا" />
           </div>
         </div>
-        <p className="mt-4 text-center text-xs leading-6 text-muted">
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+          <Chip>Intent: {INTENT_FA[insight.content.intent.primary]}</Chip>
+          <Chip>GEO: {insight.geo.readiness}/100</Chip>
+          <Chip>{insight.content.entities.length} موجودیت</Chip>
+          <Chip>{coverage.measured} بررسی قطعی · {coverage.inferential} استنباطی</Chip>
+          <Chip>{limitations.length} محدودیت ثبت‌شده</Chip>
+        </div>
+        <p className="mt-3 text-center text-xs leading-6 text-muted">
           {formatDateFa(result.analyzedAt)} · امتیازها معیار داخلی وب‌لنز هستند، نه رتبه رسمی گوگل
         </p>
       </Card>
@@ -44,6 +53,26 @@ export function OverviewTab() {
           </span>
         ))}
       </div>
+
+      {immediate && immediate.items.length > 0 && (
+        <Card className="border-red-200/80 dark:border-red-900/50">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 className="text-base font-extrabold">اقدام فوری</h3>
+            <Chip tone="bad">{immediate.items.length} مورد</Chip>
+          </div>
+          <ul className="space-y-1.5">
+            {immediate.items.slice(0, 3).map((item) => (
+              <li key={item.id} className="flex items-start gap-2 rounded-xl bg-paper/80 p-2.5 dark:bg-slate-800/50">
+                <SeverityBadge severity={item.severity} />
+                <div className="min-w-0">
+                  <div className="text-sm font-bold">{item.title}</div>
+                  <div className="text-xs leading-6 text-muted">{item.action}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card>
         <h3 className="mb-3 text-base font-extrabold tracking-tight">اولویت‌های اصلاح</h3>
@@ -73,7 +102,24 @@ export function OverviewTab() {
           <Row label="هدینگ" value={formatNumberFa(result.page.headings.length)} />
           <Row label="لینک" value={formatNumberFa(result.page.links.length)} />
           <Row label="تصویر" value={formatNumberFa(result.page.images.length)} />
+          <Row label="داده ساختاریافته" value={insight.structuredData.types.join('، ') || 'ندارد'} />
+          <Row label="Canonical" value={insight.metadata.canonical.selfReferencing === null ? 'نامشخص' : insight.metadata.canonical.selfReferencing ? 'خودارجاع' : 'غیرخودارجاع'} />
         </dl>
+      </Card>
+
+      <Card>
+        <h3 className="mb-2 text-base font-extrabold tracking-tight">اطمینان تحلیل</h3>
+        <div className="flex flex-wrap gap-2">
+          <ConfidenceBadge confidence="high" />
+          <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.high)}</span>
+          <ConfidenceBadge confidence="medium" />
+          <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.medium)}</span>
+          <ConfidenceBadge confidence="low" />
+          <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.low)}</span>
+        </div>
+        <p className="mt-2 text-xs leading-6 text-muted">
+          موارد قطعی از داده اندازه‌گیری‌شدهٔ صفحه می‌آیند؛ موارد استنباطی با confidence پایین‌تر نمایش داده می‌شوند.
+        </p>
       </Card>
     </div>
   );

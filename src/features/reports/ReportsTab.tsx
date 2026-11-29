@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listReports, deleteReport, clearReports } from '@/services/storage/reports';
-import { exportJson, exportHtml, downloadFile } from '@/services/reporting/export';
+import { exportJson, exportHtml, downloadFile, printHtml } from '@/services/reporting/export';
 import type { StoredReport } from '@/types/report';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -88,7 +88,7 @@ export function ReportsTab() {
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
                   <Button variant="secondary" className="text-xs" onClick={() => downloadFile(`weblens-report-${r.id}.json`, exportJson(r.result), 'application/json')}>خروجی JSON</Button>
                   <Button variant="secondary" className="text-xs" onClick={() => downloadFile(`weblens-report-${r.id}.html`, exportHtml(r.result), 'text/html')}>خروجی HTML</Button>
-                  <Button variant="secondary" className="text-xs" onClick={() => window.print()}>چاپ گزارش</Button>
+                  <Button variant="secondary" className="text-xs" onClick={() => printHtml(exportHtml(r.result))}>چاپ گزارش</Button>
                 </div>
               )}
             </Card>

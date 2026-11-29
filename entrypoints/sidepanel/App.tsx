@@ -11,6 +11,7 @@ import { OverviewTab } from '@/features/dashboard/OverviewTab';
 import { TechnicalTab } from '@/features/technical-seo/TechnicalTab';
 import { ContentTab } from '@/features/content-intelligence/ContentTab';
 import { GeoTab } from '@/features/geo-intelligence/GeoTab';
+import { AuditTab } from '@/features/audit/AuditTab';
 import { AiTab } from '@/features/ai-assistant/AiTab';
 import { ReportsTab } from '@/features/reports/ReportsTab';
 import { SettingsTab } from '@/features/settings/SettingsTab';
@@ -18,10 +19,11 @@ import { Button } from '@/components/ui/Button';
 import { Spinner, EmptyState, ErrorState } from '@/components/ui/States';
 import { Card } from '@/components/ui/Card';
 
-type TabId = 'overview' | 'technical' | 'content' | 'geo' | 'ai' | 'reports' | 'settings';
+type TabId = 'overview' | 'audit' | 'technical' | 'content' | 'geo' | 'ai' | 'reports' | 'settings';
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'overview', label: 'نمای کلی' },
+  { id: 'audit', label: 'بازبینی' },
   { id: 'technical', label: 'سئوی فنی' },
   { id: 'content', label: 'محتوا' },
   { id: 'geo', label: 'GEO' },
@@ -37,6 +39,7 @@ export default function App() {
   const [aiExplanation, setAiExplanation] = useState<AiResult | null>(null);
   const [aiExplaining, setAiExplaining] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [stage, setStage] = useState('آماده‌سازی');
 
   useEffect(() => { void load(); }, [load]);
 
@@ -52,6 +55,7 @@ export default function App() {
   }, [settings.theme]);
 
   const analyze = useCallback(async () => {
+    setStage('استخراج داده صفحه');
     setLoading();
     setAiExplanation(null);
     setAiError(null);
@@ -63,7 +67,11 @@ export default function App() {
         setError(response?.error || 'پاسخی از افزونه دریافت نشد. صفحه را رفرش کنید.');
         return;
       }
+      setStage('اجرای موتورهای تحلیل و اولویت‌بندی یافته‌ها');
+      // اجازه می‌دهیم UI مرحلهٔ جاری را رندر کند؛ خود تحلیل قطعی و همگام است.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       const analysis = analyzePage(response.data);
+      setStage('ساخت گزارش');
       setResult(analysis);
       if (settings.autoSaveReports) {
         await saveReport(analysis).catch(() => undefined);
@@ -148,7 +156,7 @@ export default function App() {
         {tab === 'ai' && <AiTab />}
         {tab !== 'settings' && tab !== 'reports' && tab !== 'ai' && (
           <>
-            {status === 'loading' && <Spinner label="در حال خواندن و تحلیل صفحه..." />}
+            {status === 'loading' && <Spinner label={`${stage}...`} />}
             {status === 'error' && <ErrorState message={error ?? 'خطای نامشخص'} onRetry={analyze} />}
             {status === 'idle' && (
               <EmptyState
@@ -160,6 +168,7 @@ export default function App() {
             {status === 'success' && result && (
               <>
                 {tab === 'overview' && <OverviewTab />}
+                {tab === 'audit' && <AuditTab />}
                 {tab === 'technical' && <TechnicalTab onExplain={explainIssue} />}
                 {tab === 'content' && <ContentTab />}
                 {tab === 'geo' && <GeoTab />}
