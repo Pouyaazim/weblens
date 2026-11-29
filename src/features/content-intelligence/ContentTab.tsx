@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAnalysisStore } from '@/stores/analysis';
 import { useSettingsStore } from '@/stores/settings';
 import { runAiRequest } from '@/services/ai/client';
+import { buildPageContext } from '@/services/ai/context';
 import { AiError } from '@/types/ai';
 import type { AiResult } from '@/types/ai';
 import { IssueCard } from '@/components/shared/IssueCard';
@@ -39,14 +40,15 @@ export function ContentTab() {
     setAiLoading(true);
     setAiError(null);
     try {
-      const res = await runAiRequest(settings.ai, {
-        task: 'analyze-intent',
-        payload: {
-          'عنوان': page.title,
-          'هدینگ‌ها': page.headings.slice(0, 40).map((h) => `H${h.level}: ${h.text}`).join('\n'),
-          'متن صفحه': page.visibleText.slice(0, settings.aiContextLimit),
-        },
-      }, settings.aiContextLimit);
+      const context = buildPageContext(result!, {
+        limit: settings.aiContextLimit,
+        includePageText: true,
+      });
+      const res = await runAiRequest(
+        settings.ai,
+        { task: 'analyze-intent', payload: context.fields, meta: { truncated: context.truncated, approxInputTokens: context.approxTokens } },
+        settings.aiContextLimit,
+      );
       setAiResult(res);
     } catch (e) {
       setAiError(e instanceof AiError ? e.message : 'خطا در ارتباط با AI');
@@ -81,6 +83,16 @@ export function ContentTab() {
           {!canUseAi && <span className="self-center text-[11px] text-muted">برای این قابلیت، AI را در تنظیمات فعال کنید.</span>}
         </div>
         {aiError && <p className="mt-2 text-xs text-red-600" role="alert">{aiError}</p>}
+        {aiResult?.truncated && (
+          <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+            متن صفحه به‌دلیل محدودیت Context بریده شد؛ این بازبینی بخشی از محتوا را پوشش نمی‌دهد.
+          </p>
+        )}
+        {aiResult?.validationError && (
+          <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800 dark:bg-amber-900/20 dark:text-amber-300" role="status">
+            {aiResult.validationError}
+          </p>
+        )}
         {aiResult && (
           <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs leading-6 dark:bg-slate-800/50" dir="auto">
             {aiResult.structured ? JSON.stringify(aiResult.structured, null, 2) : aiResult.content}

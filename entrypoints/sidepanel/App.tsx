@@ -5,6 +5,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { analyzePage } from '@/services/analysis-service';
 import { saveReport } from '@/services/storage/reports';
 import { runAiRequest } from '@/services/ai/client';
+import { buildPageContext } from '@/services/ai/context';
 import { AiError, type AiResult } from '@/types/ai';
 import type { CheckResult } from '@/types/analysis';
 import { OverviewTab } from '@/features/dashboard/OverviewTab';
@@ -86,22 +87,39 @@ export default function App() {
     setAiExplaining(true);
     setAiError(null);
     try {
-      const res = await runAiRequest(settings.ai, {
-        task: 'explain-issue',
-        payload: {
-          'مشکل': check.title,
-          'توضیح': check.description,
-          'شواهد': check.evidence.join('\n'),
-          'پیشنهاد': check.recommendation,
+      const context = result
+        ? buildPageContext(result, {
+            limit: settings.aiContextLimit,
+            includePageText: false,
+            extra: {
+              'مشکل': check.title,
+              'توضیح': check.description,
+              'شواهد': check.evidence.join('\n'),
+              'پیشنهاد': check.recommendation,
+            },
+          })
+        : null;
+      const res = await runAiRequest(
+        settings.ai,
+        {
+          task: 'explain-issue',
+          payload: context?.fields ?? {
+            'مشکل': check.title,
+            'توضیح': check.description,
+            'شواهد': check.evidence.join('\n'),
+            'پیشنهاد': check.recommendation,
+          },
+          meta: context ? { truncated: context.truncated, approxInputTokens: context.approxTokens } : undefined,
         },
-      }, settings.aiContextLimit);
+        settings.aiContextLimit,
+      );
       setAiExplanation(res);
     } catch (e) {
       setAiError(e instanceof AiError ? e.message : 'خطا در ارتباط با AI');
     } finally {
       setAiExplaining(false);
     }
-  }, [settings.ai, settings.aiContextLimit]);
+  }, [settings.ai, settings.aiContextLimit, result]);
 
   if (!loaded) return <Spinner label="در حال آماده‌سازی وب‌لنز..." />;
 
