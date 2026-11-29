@@ -81,6 +81,16 @@ export const PrioritizedSuggestionsSchema = z.object({
   })).min(1).max(10),
 });
 
+const INTENT_VALUES = ['informational', 'navigational', 'commercial', 'transactional', 'local', 'mixed'] as const;
+
+export const IntentAnalysisSchema = z.object({
+  primary: z.enum(INTENT_VALUES),
+  secondary: z.array(z.enum(INTENT_VALUES)).max(4),
+  confidence: z.enum(['high', 'medium', 'low']),
+  evidence: z.array(z.string().min(1)).min(1).max(8),
+  limitations: z.array(z.string()).max(5),
+});
+
 export const AI_RESPONSE_SCHEMAS = {
   'meta-title': MetaTitleSchema,
   'meta-description': MetaDescriptionSchema,
@@ -93,4 +103,5 @@ export const AI_RESPONSE_SCHEMAS = {
   'geo-analysis': GeoAnalysisSchema,
   'content-structure': ContentStructureSchema,
   'prioritized-suggestions': PrioritizedSuggestionsSchema,
+  'analyze-intent': IntentAnalysisSchema,
 } as const;

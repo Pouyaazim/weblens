@@ -7,7 +7,7 @@
  * - داده‌های حساس (رمز عبور، توکن، کوکی) هرگز خوانده نمی‌شوند.
  * - برای صفحات بسیار بزرگ سقف پردازش اعمال می‌شود.
  */
-import type { PageData, ExtractedHeading, ExtractedImage, ExtractedLink, ExtractedMeta, ExtractedJsonLd, ExtractedParagraph } from '@/types/page';
+import type { PageData, ExtractedHeading, ExtractedImage, ExtractedLink, ExtractedMeta, ExtractedJsonLd, ExtractedParagraph, PagePerformance, PageSemantics, PageItemData } from '@/types/page';
 import { countWords, normalizePersian } from '@/utils/text';
 
 const MAX_ELEMENTS = 5000;
@@ -50,9 +50,83 @@ function extractImages(doc: Document): ExtractedImage[] {
       alt: img.hasAttribute('alt') ? (img.getAttribute('alt') ?? '') : null,
       width: img.naturalWidth || img.width || null,
       height: img.naturalHeight || img.height || null,
+      loading: img.getAttribute('loading'),
+      hasSrcset: img.hasAttribute('srcset') || img.hasAttribute('data-srcset'),
+      dynamicSource: !img.getAttribute('src') && Boolean(img.getAttribute('data-src')),
     });
   });
   return out;
+}
+
+function extractSemantics(doc: Document): PageSemantics {
+  return {
+    main: Boolean(doc.querySelector('main, [role="main"]')),
+    nav: Boolean(doc.querySelector('nav, [role="navigation"]')),
+    article: Boolean(doc.querySelector('article, [role="article"]')),
+    section: doc.querySelectorAll('section').length,
+    tables: doc.querySelectorAll('table').length,
+    lists: doc.querySelectorAll('ul, ol').length,
+    blockquotes: doc.querySelectorAll('blockquote').length,
+    time: doc.querySelectorAll('time').length,
+    ariaRoles: doc.querySelectorAll('[role]').length,
+  };
+}
+
+function extractItemData(doc: Document): PageItemData {
+  const microdataTypes: string[] = [];
+  doc.querySelectorAll('[itemtype]').forEach((el) => {
+    const value = el.getAttribute('itemtype') ?? '';
+    if (value) microdataTypes.push(value);
+  });
+  const rdfaTypes: string[] = [];
+  doc.querySelectorAll('[typeof]').forEach((el) => {
+    const value = el.getAttribute('typeof') ?? '';
+    if (value) rdfaTypes.push(value);
+  });
+  return {
+    microdataTypes: [...new Set(microdataTypes)],
+    microdataItems: doc.querySelectorAll('[itemscope]').length,
+    rdfaTypes: [...new Set(rdfaTypes)],
+  };
+}
+
+function extractPerformance(doc: Document): PagePerformance | null {
+  try {
+    const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+    let transferBytes = 0;
+    let blockingResources = 0;
+    let slowResources = 0;
+    let scripts = 0;
+    let stylesheets = 0;
+    let images = 0;
+    for (const r of resources) {
+      const size = typeof r.transferSize === 'number' ? r.transferSize : 0;
+      transferBytes += Number.isFinite(size) ? size : 0;
+      if (r.duration > 500) slowResources++;
+      const blocking = (r as PerformanceResourceTiming & { renderBlockingStatus?: string }).renderBlockingStatus === 'blocking';
+      if (r.initiatorType === 'script') { scripts++; if (blocking) blockingResources++; }
+      else if (r.initiatorType === 'link' || r.initiatorType === 'css') { stylesheets++; if (blocking) blockingResources++; }
+      else if (r.initiatorType === 'img') images++;
+    }
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return {
+      source: 'performance-api',
+      domNodeCount: doc.getElementsByTagName('*').length,
+      resourceCount: resources.length,
+      transferBytes,
+      blockingResources,
+      slowResources,
+      scripts,
+      stylesheets,
+      images,
+      ttfbMs: nav ? Math.round(nav.responseStart) : null,
+      domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+      loadMs: nav ? Math.round(nav.loadEventEnd) : null,
+      measuredAt: new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
 }
 
 function extractLinks(doc: Document, pageUrl: string): ExtractedLink[] {
@@ -159,6 +233,7 @@ export function extractPageData(doc: Document, url: string): PageData {
 
   const canonicalEl = doc.querySelector('link[rel="canonical"]');
   const canonical = canonicalEl?.getAttribute('href') ?? null;
+  const charset = doc.characterSet || doc.querySelector('meta[charset]')?.getAttribute('charset') || null;
 
   return {
     url,
@@ -184,6 +259,10 @@ export function extractPageData(doc: Document, url: string): PageData {
     modifiedTime: openGraph['article:modified_time'] ?? null,
     extractedAt: new Date().toISOString(),
     truncated,
+    charset,
+    performance: extractPerformance(doc),
+    semantics: extractSemantics(doc),
+    itemData: extractItemData(doc),
   };
 }
 

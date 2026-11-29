@@ -95,6 +95,9 @@ export default defineBackground(() => {
                   alt: img.hasAttribute('alt') ? (img.getAttribute('alt') ?? '') : null,
                   width: (img as HTMLImageElement).naturalWidth || (img as HTMLImageElement).width || null,
                   height: (img as HTMLImageElement).naturalHeight || (img as HTMLImageElement).height || null,
+                  loading: img.getAttribute('loading'),
+                  hasSrcset: img.hasAttribute('srcset') || img.hasAttribute('data-srcset'),
+                  dynamicSource: !img.getAttribute('src') && Boolean(img.getAttribute('data-src')),
                 })).filter((i) => i.src),
                 links,
                 metas,
@@ -109,6 +112,60 @@ export default defineBackground(() => {
                 modifiedTime: og['article:modified_time'] ?? null,
                 extractedAt: new Date().toISOString(),
                 truncated: (clone?.textContent ?? '').length > 200000,
+                charset: doc.characterSet || doc.querySelector('meta[charset]')?.getAttribute('charset') || null,
+                performance: (() => {
+                  try {
+                    const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+                    let transferBytes = 0; let blockingResources = 0; let slowResources = 0;
+                    let scripts = 0; let stylesheets = 0; let images = 0;
+                    for (const r of resources) {
+                      transferBytes += Number.isFinite(r.transferSize) ? r.transferSize : 0;
+                      if (r.duration > 500) slowResources++;
+                      const blocking = (r as PerformanceResourceTiming & { renderBlockingStatus?: string }).renderBlockingStatus === 'blocking';
+                      if (r.initiatorType === 'script') { scripts++; if (blocking) blockingResources++; }
+                      else if (r.initiatorType === 'link' || r.initiatorType === 'css') { stylesheets++; if (blocking) blockingResources++; }
+                      else if (r.initiatorType === 'img') images++;
+                    }
+                    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+                    return {
+                      source: 'performance-api' as const,
+                      domNodeCount: doc.getElementsByTagName('*').length,
+                      resourceCount: resources.length,
+                      transferBytes,
+                      blockingResources,
+                      slowResources,
+                      scripts,
+                      stylesheets,
+                      images,
+                      ttfbMs: nav ? Math.round(nav.responseStart) : null,
+                      domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+                      loadMs: nav ? Math.round(nav.loadEventEnd) : null,
+                      measuredAt: new Date().toISOString(),
+                    };
+                  } catch { return null; }
+                })(),
+                semantics: {
+                  main: Boolean(doc.querySelector('main, [role="main"]')),
+                  nav: Boolean(doc.querySelector('nav, [role="navigation"]')),
+                  article: Boolean(doc.querySelector('article, [role="article"]')),
+                  section: doc.querySelectorAll('section').length,
+                  tables: doc.querySelectorAll('table').length,
+                  lists: doc.querySelectorAll('ul, ol').length,
+                  blockquotes: doc.querySelectorAll('blockquote').length,
+                  time: doc.querySelectorAll('time').length,
+                  ariaRoles: doc.querySelectorAll('[role]').length,
+                },
+                itemData: (() => {
+                  const microdataTypes: string[] = [];
+                  doc.querySelectorAll('[itemtype]').forEach((el) => { const v = el.getAttribute('itemtype') ?? ''; if (v) microdataTypes.push(v); });
+                  const rdfaTypes: string[] = [];
+                  doc.querySelectorAll('[typeof]').forEach((el) => { const v = el.getAttribute('typeof') ?? ''; if (v) rdfaTypes.push(v); });
+                  return {
+                    microdataTypes: [...new Set(microdataTypes)],
+                    microdataItems: doc.querySelectorAll('[itemscope]').length,
+                    rdfaTypes: [...new Set(rdfaTypes)],
+                  };
+                })(),
               };
             },
           });

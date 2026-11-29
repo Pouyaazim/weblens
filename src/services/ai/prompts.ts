@@ -26,6 +26,7 @@ const TASK_PROMPTS: Record<AiTask, string> = {
   'geo-analysis': 'آمادگی این صفحه برای سیستم‌های جست‌وجوی مبتنی بر هوش مصنوعی (GEO) را تحلیل کن: وضوح موجودیت‌ها، پاسخ‌های مستقیم و پیشنهادهای بهبود. توجه: هیچ تضمینی برای نمایش در پاسخ‌های AI ارائه نکن.',
   'content-structure': 'برای موضوع صفحه زیر، یک ساختار پیشنهادی محتوا (outline) با هدینگ‌ها و هدف هر بخش ارائه بده.',
   'prioritized-suggestions': 'بر اساس یافته‌های تحلیل زیر، پیشنهادها را بر اساس اولویت مرتب کن و اثر موردانتظار هر کدام را توضیح بده.',
+  'analyze-intent': 'Intent اصلی و ثانویهٔ صفحه را از میان informational، navigational، commercial، transactional، local و mixed تشخیص بده. برای هر نتیجه شواهد متنی مشخص از همان صفحه ارائه کن، سطح اطمینان را صادقانه اعلام کن و محدودیت‌های تحلیل را بنویس. هیچ ادعایی درباره داده جست‌وجوی واقعی یا رتبه نکن.',
 };
 
 export function buildMessages(task: AiTask, payload: Record<string, string>, language: 'fa' | 'en') {

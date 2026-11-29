@@ -27,7 +27,8 @@ export type AiTask =
   | 'deep-analysis'
   | 'geo-analysis'
   | 'content-structure'
-  | 'prioritized-suggestions';
+  | 'prioritized-suggestions'
+  | 'analyze-intent';
 
 export interface AiRequest {
   task: AiTask;
