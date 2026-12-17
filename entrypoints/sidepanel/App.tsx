@@ -5,6 +5,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { analyzePage } from '@/services/analysis-service';
 import { saveReport } from '@/services/storage/reports';
 import { runAiRequest } from '@/services/ai/client';
+import { buildPageContext } from '@/services/ai/context';
 import { AiError, type AiResult } from '@/types/ai';
 import type { AnalysisResult, CheckResult } from '@/types/analysis';
 import { OverviewTab } from '@/features/dashboard/OverviewTab';
@@ -16,6 +17,7 @@ import { SchemaPanel } from '@/features/technical-seo/SchemaPanel';
 import { attachProbeEvidence, collectProbeLinks } from '@/services/extraction/local-probe';
 import { ContentTab } from '@/features/content-intelligence/ContentTab';
 import { GeoTab } from '@/features/geo-intelligence/GeoTab';
+import { AuditTab } from '@/features/audit/AuditTab';
 import { AiTab } from '@/features/ai-assistant/AiTab';
 import { ReportsTab } from '@/features/reports/ReportsTab';
 import { SettingsTab } from '@/features/settings/SettingsTab';
@@ -29,10 +31,11 @@ const BenchmarkTab = lazy(() => import('@/features/reports/BenchmarkTab').then((
 const DiagnosticsTab = lazy(() => import('@/features/dashboard/DiagnosticsTab').then((module) => ({ default: module.DiagnosticsTab })));
 const SiteAuditTab = lazy(() => import('@/features/technical-seo/SiteAuditTab').then((module) => ({ default: module.SiteAuditTab })));
 
-type TabId = 'overview' | 'site-audit' | 'technical' | 'content' | 'geo' | 'visibility' | 'ai' | 'reports' | 'settings' | 'benchmark' | 'diagnostics';
+type TabId = 'overview' | 'audit' | 'site-audit' | 'technical' | 'content' | 'geo' | 'visibility' | 'ai' | 'reports' | 'settings' | 'benchmark' | 'diagnostics';
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'overview', label: 'نمای کلی' },
+  { id: 'audit', label: 'بازبینی' },
   { id: 'site-audit', label: 'Audit سایت' },
   { id: 'technical', label: 'سئوی فنی' },
   { id: 'content', label: 'تحلیل محتوا' },
@@ -55,10 +58,10 @@ export default function App() {
   const [storageError, setStorageError] = useState(false);
   const [robotsText, setRobotsText] = useState('');
   const [sitemapText, setSitemapText] = useState('');
+  const [stage, setStage] = useState('آماده‌سازی');
 
   useEffect(() => { void load(); }, [load]);
 
-  // تم روشن/تیره
   useEffect(() => {
     const apply = () => {
       const dark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -71,6 +74,7 @@ export default function App() {
   }, [settings.theme]);
 
   const analyze = useCallback(async () => {
+    setStage('استخراج داده صفحه');
     setLoading();
     setAiExplanation(null);
     setAiError(null);
@@ -79,13 +83,18 @@ export default function App() {
       const response = (await browser.runtime.sendMessage({ type: 'weblens:extract-page' })) as
         | { ok: true; data: import('@/types/page').PageData }
         | { ok: false; error: string };
-      if (!response.ok) {
-        setError(response.error);
+      if (!response?.ok) {
+        setError(response?.error || 'پاسخی از افزونه دریافت نشد. صفحه را رفرش کنید.');
         return;
       }
       const analysis = analyzePage(response.data, robotsText || undefined, sitemapText || undefined);
       setRobotsText('');
       setSitemapText('');
+      setStage('اجرای موتورهای تحلیل و اولویت‌بندی یافته‌ها');
+      // اجازه می‌دهیم UI مرحلهٔ جاری را رندر کند؛ خود تحلیل قطعی و همگام است.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      setStage('ساخت گزارش');
       setResult(analysis);
       if (settings.autoSaveReports) {
         await saveReport(analysis).catch(() => setStorageError(true));
@@ -100,22 +109,39 @@ export default function App() {
     setAiExplaining(true);
     setAiError(null);
     try {
-      const res = await runAiRequest(settings.ai, {
-        task: 'explain-issue',
-        payload: {
-          'مشکل': check.title,
-          'توضیح': check.description,
-          'شواهد': check.evidence.join('\n'),
-          'پیشنهاد': check.recommendation,
+      const context = result
+        ? buildPageContext(result, {
+            limit: settings.aiContextLimit,
+            includePageText: false,
+            extra: {
+              'مشکل': check.title,
+              'توضیح': check.description,
+              'شواهد': check.evidence.join('\n'),
+              'پیشنهاد': check.recommendation,
+            },
+          })
+        : null;
+      const res = await runAiRequest(
+        settings.ai,
+        {
+          task: 'explain-issue',
+          payload: context?.fields ?? {
+            'مشکل': check.title,
+            'توضیح': check.description,
+            'شواهد': check.evidence.join('\n'),
+            'پیشنهاد': check.recommendation,
+          },
+          meta: context ? { truncated: context.truncated, approxInputTokens: context.approxTokens } : undefined,
         },
-      }, settings.aiContextLimit);
+        settings.aiContextLimit,
+      );
       setAiExplanation(res);
     } catch (e) {
       setAiError(e instanceof AiError ? e.message : 'خطا در ارتباط با AI');
     } finally {
       setAiExplaining(false);
     }
-  }, [settings.ai, settings.aiContextLimit]);
+  }, [settings.ai, settings.aiContextLimit, result]);
 
   if (!loaded) return <Spinner label="در حال بارگذاری..." />;
   const probeLinks = result && tab === 'technical' ? collectProbeLinks(result.page) : null;
@@ -139,7 +165,7 @@ export default function App() {
             <h1 className="lens-brand"><span aria-hidden="true" className="lens-mark" />WebLens</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">تحلیل سئو، محتوا و آمادگی GEO</p>
           </div>
-          <Button onClick={analyze} disabled={status === 'loading'}>
+          <Button onClick={analyze} disabled={status === 'loading'} className="shrink-0">
             {status === 'loading' ? 'در حال تحلیل...' : 'تحلیل صفحه'}
           </Button>
         </div>
@@ -171,7 +197,7 @@ export default function App() {
           </label>
         </details>
         {result && (
-          <p className="mono ltr mt-1 truncate text-left text-xs text-slate-400">{result.url}</p>
+          <p className="mono ltr mt-2 truncate text-left text-[11px] text-muted/90">{result.url}</p>
         )}
       </header>
 
@@ -198,7 +224,7 @@ export default function App() {
         {tab === 'site-audit' && <Suspense fallback={<Spinner label="در حال بارگذاری Audit سایت..." />}><SiteAuditTab initialUrl={result?.url ?? ''} autoSave={settings.autoSaveReports} /></Suspense>}
         {tab !== 'settings' && tab !== 'reports' && tab !== 'ai' && tab !== 'benchmark' && tab !== 'diagnostics' && tab !== 'site-audit' && (
           <>
-            {status === 'loading' && <Spinner label="در حال استخراج و تحلیل صفحه..." />}
+            {status === 'loading' && <Spinner label={`${stage}...`} />}
             {status === 'error' && <ErrorState message={error ?? 'خطای نامشخص'} onRetry={analyze} />}
             {status === 'idle' && (
               <EmptyState
@@ -211,6 +237,7 @@ export default function App() {
               <>
                 {tab === 'overview' && <OverviewTab onSaveWeights={(weights) => updateReport((current) =>
                   current.evidenceReport ? { ...current, readinessProfile: { criteriaVersion: current.evidenceReport.criteriaVersion, weights } } : current)} />}
+                {tab === 'audit' && <AuditTab />}
                 {tab === 'visibility' && <Suspense fallback={<Spinner label="در حال بارگذاری دیده‌شدن..." />}>
                   <VisibilityPanel key={result.id} report={result} onUpdate={updateReport} />
                 </Suspense>}
@@ -254,11 +281,17 @@ export default function App() {
         )}
 
         {aiExplaining && <Spinner label="در حال دریافت توضیح از AI..." />}
-        {aiError && <div className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300" role="alert">{aiError}</div>}
+        {aiError && (
+          <div className="mt-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300" role="alert">
+            {aiError}
+          </div>
+        )}
         {aiExplanation && (
           <Card className="mt-4">
-            <h4 className="mb-2 font-bold">توضیح هوش مصنوعی</h4>
-            <pre className="whitespace-pre-wrap text-sm" dir="auto">{aiExplanation.structured ? JSON.stringify(aiExplanation.structured, null, 2) : aiExplanation.content}</pre>
+            <h4 className="mb-2 font-extrabold">توضیح هوش مصنوعی</h4>
+            <pre className="whitespace-pre-wrap text-sm leading-7" dir="auto">
+              {aiExplanation.structured ? JSON.stringify(aiExplanation.structured, null, 2) : aiExplanation.content}
+            </pre>
             <Button variant="ghost" className="mt-2 text-xs" onClick={() => setAiExplanation(null)}>بستن</Button>
           </Card>
         )}

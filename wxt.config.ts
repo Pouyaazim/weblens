@@ -20,13 +20,13 @@ export default defineConfig({
     name: 'WebLens — وب‌لنز',
     short_name: 'WebLens',
     description: 'افزونه متن‌باز و کاملاً رایگان برای تحلیل SEO فنی، کیفیت محتوا و آمادگی GEO صفحات وب',
-    version: '0.1.0',
-    permissions: ['activeTab', 'sidePanel', 'storage', 'scripting', ...(googleClientId ? ['identity' as const] : [])],
+    version: '0.1.4',
+    permissions: ['activeTab', 'sidePanel', 'storage', 'scripting', 'tabs', ...(googleClientId ? ['identity' as const] : [])],
     ...(googleClientId ? { oauth2: {
       client_id: googleClientId,
       scopes: ['https://www.googleapis.com/auth/webmasters.readonly'],
     } } : {}),
-    host_permissions: ['https://openrouter.ai/*', 'https://www.googleapis.com/*',
+    host_permissions: ['http://*/*', 'https://*/*', 'https://openrouter.ai/*', 'https://www.googleapis.com/*',
       'https://searchconsole.googleapis.com/*', 'https://ssl.bing.com/*', 'https://api.openai.com/*',
       'https://raw.githubusercontent.com/*', 'https://chromeuxreport.googleapis.com/*', 'http://127.0.0.1/*'],
     action: {

@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AI_RESPONSE_SCHEMAS } from '@/services/ai/schemas';
-import { runAiRequest } from '@/services/ai/client';
+import { runAiRequest, clearAiCache } from '@/services/ai/client';
 import { AiError, type AiSettings } from '@/types/ai';
 
 const SETTINGS: AiSettings = {
   enabled: true,
-  apiKey: 'test-key',
+  apiKey: 'sk-or-test-key',
   model: 'test/model',
   fallbackModel: '',
   language: 'fa',
@@ -31,7 +31,10 @@ describe('AI Response Validation', () => {
 });
 
 describe('AI Client', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); });
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    clearAiCache();
+  });
 
   function mockResponse(status: number, body: unknown) {
     return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });

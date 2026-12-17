@@ -6,6 +6,8 @@ dist
 .DS_Store
 .env
 .env.local
+.pxxl-api-key
 coverage
 .benchmark/
 *.zip
+!docs/downloads/*.zip

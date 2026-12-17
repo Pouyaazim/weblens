@@ -17,6 +17,16 @@ export default tseslint.config(
     languageOptions: { globals: { URL: 'readonly', TextEncoder: 'readonly' } },
   },
   {
+    files: ['server/extension-smoke.mjs'],
+    languageOptions: { globals: { document: 'readonly', getComputedStyle: 'readonly' } },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { console: 'readonly', process: 'readonly' },
+    },
+  },
+  {
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,

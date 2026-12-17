@@ -56,7 +56,7 @@ export async function evaluatePageSemantics(page: PageData, settings: AiSettings
   const completion = await chatCompletion(settings.apiKey, settings.model, [
     { role: 'system', content: `${rubric}\nWrite the explanation and recommendation in ${settings.language === 'fa' ? 'Persian' : 'English'}.` },
     { role: 'user', content: JSON.stringify({ excerpt }) },
-  ], undefined, 2600);
+  ], undefined, { jsonMode: true, maxTokens: 2600 });
   const verified = verifySemanticFindings(JSON.parse(completion.content), excerpt);
   return {
     ...verified, rubricVersion: 'weblens-content-geo-1', model: completion.model, measuredAt: new Date().toISOString(),

@@ -1,27 +1,72 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSettingsStore } from '@/stores/settings';
-import { testConnection } from '@/services/ai/openrouter';
-import { fetchModels, isValidModelId } from '@/services/ai/models';
+import { runConnectionTest } from '@/services/ai/openrouter';
+import { fetchModels, isModelAvailable, isValidModelId, supportsJsonMode } from '@/services/ai/models';
 import { clearAllLocalData } from '@/services/storage/settings';
 import { clearReports } from '@/services/storage/reports';
-import type { AiModelInfo } from '@/types/ai';
+import type { AiModelInfo, ConnectionStatus, ConnectionTestResult } from '@/types/ai';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
+const STATUS_LABEL: Record<ConnectionStatus, { text: string; tone: string }> = {
+  connected: { text: 'Connected — متصل', tone: 'text-green-700 dark:text-green-400' },
+  'missing-key': { text: 'Missing API Key — کلید تنظیم نشده', tone: 'text-amber-700 dark:text-amber-400' },
+  'invalid-key': { text: 'Invalid API Key — کلید نامعتبر', tone: 'text-red-600 dark:text-red-400' },
+  'model-unavailable': { text: 'Model Unavailable — مدل در دسترس نیست', tone: 'text-red-600 dark:text-red-400' },
+  'rate-limited': { text: 'Rate Limited — محدودیت نرخ', tone: 'text-amber-700 dark:text-amber-400' },
+  'insufficient-credits': { text: 'Insufficient Credits — اعتبار کافی نیست', tone: 'text-amber-700 dark:text-amber-400' },
+  'provider-error': { text: 'Provider Error — خطای ارائه‌دهنده', tone: 'text-red-600 dark:text-red-400' },
+  'network-error': { text: 'Network Error — خطای شبکه', tone: 'text-red-600 dark:text-red-400' },
+  timeout: { text: 'Timeout — پایان زمان انتظار', tone: 'text-red-600 dark:text-red-400' },
+  'invalid-response': { text: 'Invalid Response — پاسخ نامعتبر', tone: 'text-red-600 dark:text-red-400' },
+};
+
+/** نمایش امن کلید: فقط پیشوند و چهار نویسهٔ آخر. */
+function maskKey(key: string): string {
+  if (!key) return '';
+  if (key.length <= 10) return '••••';
+  return `${key.slice(0, 6)}…${key.slice(-4)}`;
+}
+
 export function SettingsTab() {
   const { settings, update, updateAi } = useSettingsStore();
-  const [testResult, setTestResult] = useState<string | null>(null);
+  const [keyDraft, setKeyDraft] = useState('');
+  const [keySaved, setKeySaved] = useState(false);
+  const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
   const [testing, setTesting] = useState(false);
   const [models, setModels] = useState<AiModelInfo[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
 
+  const hasKey = Boolean(settings.ai.apiKey);
+  const availability = useMemo(() => isModelAvailable(models, settings.ai.model), [models, settings.ai.model]);
+  const selectedModelInfo = useMemo(() => models.find((m) => m.id === settings.ai.model), [models, settings.ai.model]);
+
+  async function handleSaveKey() {
+    const value = keyDraft.trim();
+    if (!value) return;
+    await updateAi({ apiKey: value, enabled: true });
+    setKeyDraft('');
+    setKeySaved(true);
+    setTestResult(null);
+  }
+
+  async function handleRemoveKey() {
+    await updateAi({ apiKey: '', enabled: false });
+    setKeyDraft('');
+    setKeySaved(false);
+    setTestResult(null);
+  }
+
   async function handleTest() {
     setTesting(true);
     setTestResult(null);
-    const res = await testConnection(settings.ai.apiKey, settings.ai.model);
-    setTestResult(res.message);
-    setTesting(false);
+    try {
+      const res = await runConnectionTest(settings.ai.apiKey, settings.ai.model);
+      setTestResult(res);
+    } finally {
+      setTesting(false);
+    }
   }
 
   async function handleLoadModels() {
@@ -29,7 +74,7 @@ export function SettingsTab() {
     setModelError(null);
     try {
       const list = await fetchModels(settings.ai.apiKey || undefined);
-      setModels(list.slice(0, 100));
+      setModels(list);
     } catch (e) {
       setModelError(e instanceof Error ? e.message : 'دریافت مدل‌ها ناموفق بود. می‌توانید شناسه مدل را دستی وارد کنید.');
     } finally {
@@ -74,10 +119,12 @@ export function SettingsTab() {
 
       <Card>
         <h3 className="mb-3 font-bold">هوش مصنوعی (OpenRouter) — اختیاری</h3>
-        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-          کلید API فقط در فضای ذخیره‌سازی محلی مرورگر شما نگه داشته می‌شود و هرگز به سرویس دیگری ارسال نمی‌شود.
-          محدودیت‌های سرویس OpenRouter (مثل سقف مصرف مدل‌های رایگان) مربوط به خود OpenRouter است، نه WebLens.
+        <p className="mb-3 text-xs leading-6 text-slate-500 dark:text-slate-400">
+          کلید API در <code className="mono ltr">chrome.storage.local</code> همین مرورگر ذخیره می‌شود و فقط برای درخواست
+          شما به <code className="mono ltr">openrouter.ai</code> استفاده می‌شود. این ذخیره‌سازی رمزنگاری‌شده نیست و
+          کلید در هیچ گزارش، تحلیل صفحه یا ارسال دیگری قرار نمی‌گیرد.
         </p>
+
         <label className="block text-sm">
           فعال‌سازی AI
           <input
@@ -87,17 +134,44 @@ export function SettingsTab() {
             onChange={(e) => void updateAi({ enabled: e.target.checked })}
           />
         </label>
-        <label className="mt-3 block text-sm">
-          کلید API
-          <input
-            type="password"
-            className="mono ltr mt-1 w-full rounded-lg border border-slate-300 bg-transparent p-2 text-left dark:border-slate-600"
-            value={settings.ai.apiKey}
-            onChange={(e) => void updateAi({ apiKey: e.target.value })}
-            placeholder="sk-or-v1-..."
-            dir="ltr"
-          />
-        </label>
+
+        <div className="mt-3 text-sm">
+          <span>کلید API</span>
+          {hasKey && (
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span className="mono ltr rounded bg-slate-100 px-2 py-1 text-xs dark:bg-slate-800" dir="ltr">
+                {maskKey(settings.ai.apiKey)}
+              </span>
+              <span className="text-xs text-green-700 dark:text-green-400">کلید ذخیره شده است</span>
+              <Button variant="danger" className="px-3 py-1.5 text-xs" onClick={() => void handleRemoveKey()}>
+                حذف کلید
+              </Button>
+            </div>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <input
+              type="password"
+              className="mono ltr min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent p-2 text-left dark:border-slate-600"
+              value={keyDraft}
+              onChange={(e) => {
+                setKeyDraft(e.target.value);
+                setKeySaved(false);
+              }}
+              placeholder={hasKey ? 'کلید جدید برای جایگزینی…' : 'sk-or-v1-...'}
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button variant="secondary" className="px-3 py-1.5 text-xs" disabled={!keyDraft.trim()} onClick={() => void handleSaveKey()}>
+              ذخیره کلید
+            </Button>
+          </div>
+          <span className="mt-1 block text-xs text-slate-500">
+            فقط کلید OpenRouter (شروع با sk-or-). فاصله، کوتیشن و کاراکترهای نامرئی هنگام ذخیره حذف می‌شوند.
+          </span>
+          {keySaved && <span className="mt-1 block text-xs text-green-700 dark:text-green-400">کلید ذخیره شد.</span>}
+        </div>
+
         <label className="mt-3 block text-sm">
           مدل اصلی
           <input
@@ -107,7 +181,20 @@ export function SettingsTab() {
             dir="ltr"
           />
           {!isValidModelId(settings.ai.model) && <span className="text-xs text-red-600">شناسه مدل معتبر نیست.</span>}
+          {availability === false && (
+            <span className="block text-xs text-amber-700 dark:text-amber-400">
+              این شناسه در فهرست فعلی OpenRouter نیست؛ ممکن است حذف یا غیرفعال شده باشد. «آزمایش اتصال» وضعیت واقعی را نشان می‌دهد.
+            </span>
+          )}
+          {selectedModelInfo && (
+            <span className="mt-1 block text-xs text-slate-500">
+              {selectedModelInfo.isFree ? 'مدل رایگان' : 'مدل پرداختی'} ·{' '}
+              {selectedModelInfo.contextLength ? `Context: ${selectedModelInfo.contextLength.toLocaleString('en-US')} توکن` : 'Context نامشخص'} ·{' '}
+              JSON Mode: {supportsJsonMode(selectedModelInfo) === false ? 'بدون پشتیبانی (تشخیص خودکار انجام می‌شود)' : 'پشتیبانی/نامشخص'}
+            </span>
+          )}
         </label>
+
         <label className="mt-3 block text-sm">
           مدل جایگزین (اختیاری)
           <input
@@ -117,7 +204,11 @@ export function SettingsTab() {
             placeholder="مثلاً google/gemini-2.0-flash-exp:free"
             dir="ltr"
           />
+          <span className="mt-1 block text-xs text-slate-500">
+            فقط وقتی استفاده می‌شود که مدل اصلی در دسترس نباشد یا Rate Limit بخورد. انتخاب مدل اصلی هرگز خودکار تغییر نمی‌کند.
+          </span>
         </label>
+
         <label className="mt-3 block text-sm">
           زبان پاسخ AI
           <select
@@ -129,34 +220,55 @@ export function SettingsTab() {
             <option value="en">English</option>
           </select>
         </label>
+
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={handleTest} disabled={testing || !settings.ai.apiKey}>
+          <Button variant="secondary" onClick={() => void handleTest()} disabled={testing || !hasKey}>
             {testing ? 'در حال آزمایش...' : 'آزمایش اتصال'}
           </Button>
-          <Button variant="secondary" onClick={handleLoadModels} disabled={loadingModels}>
+          <Button variant="secondary" onClick={() => void handleLoadModels()} disabled={loadingModels}>
             {loadingModels ? 'در حال دریافت...' : 'دریافت فهرست مدل‌ها'}
           </Button>
-          {settings.ai.apiKey && (
-            <Button variant="danger" onClick={() => void updateAi({ apiKey: '' })}>حذف کلید API</Button>
-          )}
         </div>
-        {testResult && <p className="mt-2 text-sm">{testResult}</p>}
+
+        {testResult && (
+          <div className="mt-2 rounded-lg bg-paper/70 p-2.5 text-xs dark:bg-slate-800/40" role="status">
+            <div className={`font-bold ${STATUS_LABEL[testResult.status].tone}`}>{STATUS_LABEL[testResult.status].text}</div>
+            <p className="mt-1 leading-6">{testResult.message}</p>
+            <p className="mono ltr mt-1 text-[11px] text-slate-500" dir="ltr">
+              model: {testResult.requestedModel}
+              {testResult.resolvedModel && testResult.resolvedModel !== testResult.requestedModel ? ` → ${testResult.resolvedModel}` : ''}
+              {' · '}latency: {testResult.latencyMs}ms
+              {testResult.httpStatus ? ` · HTTP ${testResult.httpStatus}` : ''}
+              {testResult.retryAfterMs ? ` · retry-after ${Math.round(testResult.retryAfterMs / 1000)}s` : ''}
+            </p>
+          </div>
+        )}
         {modelError && <p className="mt-2 text-sm text-red-600">{modelError}</p>}
+
         {models.length > 0 && (
-          <div className="mt-3 max-h-48 overflow-auto">
-            <h4 className="mb-1 text-xs font-bold">مدل‌های موجود (رایگان‌ها اول):</h4>
-            <ul className="space-y-1">
-              {models.map((m) => (
-                <li key={m.id}>
-                  <button
-                    className="mono ltr block w-full rounded px-2 py-1 text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-700"
-                    onClick={() => void updateAi({ model: m.id })}
-                  >
-                    {m.id} {m.isFree && <span className="text-green-600">(رایگان)</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-3">
+            <h4 className="mb-1 text-xs font-bold">مدل‌های موجود ({models.length}) — رایگان‌ها اول:</h4>
+            <div className="max-h-56 overflow-auto">
+              <ul className="space-y-0.5">
+                {models.slice(0, 300).map((m) => (
+                  <li key={m.id}>
+                    <button
+                      className={`mono ltr flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-700 ${
+                        settings.ai.model === m.id ? 'bg-slate-100 dark:bg-slate-700' : ''
+                      }`}
+                      onClick={() => void updateAi({ model: m.id })}
+                      title={m.name}
+                    >
+                      <span className="truncate">{m.id}</span>
+                      <span className="shrink-0 text-[10px] text-slate-500">
+                        {m.isFree ? 'رایگان' : 'پرداختی'}
+                        {m.contextLength ? ` · ${Math.round(m.contextLength / 1000)}k` : ''}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </Card>
@@ -164,9 +276,10 @@ export function SettingsTab() {
       <Card>
         <h3 className="mb-3 font-bold">حریم خصوصی و داده‌ها</h3>
         <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-          WebLens هیچ داده‌ای را به سرور ارسال نمی‌کند. همه گزارش‌ها و تنظیمات روی دستگاه شما باقی می‌مانند.
+          WebLens هیچ داده‌ای را به سرور خودش ارسال نمی‌کند. فقط وقتی خودتان درخواست AI می‌دهید، بخشی از یافته‌های تحلیل
+          به OpenRouter فرستاده می‌شود. گزارش‌ها و تنظیمات روی دستگاه شما باقی می‌مانند.
         </p>
-        <Button variant="danger" onClick={handleClearData}>حذف کامل داده‌های محلی</Button>
+        <Button variant="danger" onClick={() => void handleClearData()}>حذف کامل داده‌های محلی</Button>
       </Card>
     </div>
   );

@@ -11,12 +11,22 @@ import type { SiteCrawl } from '@/services/extraction/site-crawl';
 import type { LinkHealthReport } from '@/services/extraction/local-probe';
 import type { VocabularyReport } from '@/services/extraction/schema-vocabulary';
 import type { ReadinessWeights } from '@/engines/v2/scoring';
+import type { PageInsight } from './insights';
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 
 export type CheckStatus = 'pass' | 'fail' | 'warning' | 'not-applicable';
 
 export type Category = 'technical-seo' | 'content' | 'geo' | 'metadata';
+
+/** نوع یافته — تفکیک شواهد قطعی از ریسک، فرصت و استنباط. */
+export type FindingType = 'verified' | 'risk' | 'opportunity' | 'heuristic' | 'informational';
+
+/** سطح اطمینان تحلیل. */
+export type ConfidenceLevel = 'high' | 'medium' | 'low';
+
+/** ماهیت تحلیل: اندازه‌گیری قطعی، استنباط قاعده‌محور، یا خروجی مدل. */
+export type AnalysisKind = 'deterministic' | 'inferential' | 'ai';
 
 export interface CheckResult {
   /** شناسه پایدار بررسی، مثل `seo.title.length` */
@@ -32,6 +42,22 @@ export interface CheckResult {
   recommendation: string;
   /** وزن این بررسی در امتیاز دسته خودش (۰ تا ۱) */
   weight: number;
+  /** نوع یافته؛ در صورت نبود از وضعیت استخراج می‌شود. */
+  findingType?: FindingType;
+  /** سطح اطمینان؛ در بررسی‌های قطعی «high» است. */
+  confidence?: ConfidenceLevel;
+  /** ماهیت تحلیل. */
+  analysisKind?: AnalysisKind;
+  /** محل دقیق در صفحه (selector یا توضیح موقعیت). */
+  location?: string | null;
+  /** دلیل اهمیت یافته. */
+  whyItMatters?: string;
+  /** تأثیر احتمالی به زبان ساده. */
+  impact?: string;
+  /** مستندات رسمی مرتبط در صورت وجود. */
+  docs?: string[];
+  /** اولویت محاسبه‌شده ۰ تا ۱۰۰. */
+  priority?: number;
 }
 
 export interface ScoreBreakdown {
@@ -70,6 +96,54 @@ export interface Recommendation {
   status: 'pending' | 'approved' | 'rejected';
 }
 
+/** یافته یکپارچهٔ موتور Issue — با شواهد، اطمینان و نوع تحلیل. */
+export interface Issue {
+  id: string;
+  checkId: string;
+  category: Category;
+  severity: Severity;
+  title: string;
+  description: string;
+  evidence: string[];
+  location: string | null;
+  whyItMatters: string;
+  impact: string;
+  recommendation: string;
+  confidence: ConfidenceLevel;
+  findingType: FindingType;
+  analysisKind: AnalysisKind;
+  docs: string[];
+  /** ۰ تا ۱۰۰؛ از Severity و اطمینان محاسبه می‌شود، نه نظر مدل. */
+  priority: number;
+  status: CheckStatus;
+}
+
+export interface ActionPlanItem {
+  id: string;
+  title: string;
+  action: string;
+  severity: Severity;
+  priority: number;
+}
+
+export interface ActionPlanGroup {
+  key: 'immediate' | 'short-term' | 'long-term';
+  title: string;
+  description: string;
+  items: ActionPlanItem[];
+}
+
+/** پوشش تحلیل — چند بررسی واقعاً اندازه‌گیری شده و چند مورد استنباطی است. */
+export interface AnalysisCoverage {
+  total: number;
+  measured: number;
+  inferential: number;
+  ai: number;
+  byCategory: Record<Category, number>;
+  byConfidence: Record<ConfidenceLevel, number>;
+  byFindingType: Record<FindingType, number>;
+}
+
 export interface AnalysisResult {
   performanceReports?: PerformanceReport[];
   semanticReport?: SemanticReport;
@@ -101,4 +175,14 @@ export interface AnalysisResult {
     warnings: number;
     notApplicable: number;
   };
+  /** یافته‌های یکپارچه و اولویت‌بندی‌شده. */
+  issues: Issue[];
+  /** برنامهٔ اقدام مرحله‌بندی‌شده. */
+  actionPlan: ActionPlanGroup[];
+  /** تحلیل تفصیلی موتورهای تخصصی. */
+  insight: PageInsight;
+  coverage: AnalysisCoverage;
+  /** محدودیت‌های شفاف تحلیل که از داخل افزونه قابل بررسی نیستند. */
+  limitations: string[];
+  engineVersion: string;
 }

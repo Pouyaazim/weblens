@@ -58,13 +58,13 @@ export async function runDiagnostic(service: DiagnosticService, input: {
       }, 'IANA', input.credential);
       if (!experiment.runs.length) return diagnosticFailure(experiment.failures?.[0]?.status ?? null, previous, testedAt);
     } else {
-      await chatCompletion(input.credential, input.model, [{ role: 'user', content: 'Reply with the JSON object {"ok":true}.' }], undefined, 32);
+      await chatCompletion(input.credential, input.model, [{ role: 'user', content: 'Reply with the JSON object {"ok":true}.' }], undefined, { jsonMode: true, maxTokens: 32 });
     }
     return { credential: 'PASS', authentication: 'PASS', permission: 'PASS', response: 'PASS',
       outcome: empty ? 'empty' : 'ok', http: null, testedAt, lastSuccessfulAt: testedAt };
   } catch (cause) {
     const status = cause instanceof SearchProviderError ? cause.status
-      : cause instanceof AiError ? cause.httpStatus ?? null
+      : cause instanceof AiError ? cause.status ?? null
         : cause instanceof Error ? Number(/^CrUX پاسخ HTTP (\d{3})/.exec(cause.message)?.[1]) || null : null;
     return diagnosticFailure(status, previous, testedAt);
   }
