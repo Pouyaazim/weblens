@@ -1,9 +1,9 @@
 {
   "name": "weblens",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "type": "module",
-  "description": "افزونه متن‌باز و کاملاً رایگان کروم برای تحلیل SEO، GEO، کیفیت محتوا و بهینه‌سازی هوشمند صفحات وب",
+  "description": "افزونه متن‌باز و کاملاً رایگان کروم و فایرفاکس برای تحلیل SEO، GEO، کیفیت محتوا و بهینه‌سازی هوشمند صفحات وب",
   "license": "MIT",
   "scripts": {
     "seo:probe": "node server/local-seo.mjs",
@@ -17,6 +17,8 @@
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt build && node scripts/package-chrome-zip.mjs",
+    "zip:firefox": "wxt build -b firefox && node scripts/package-firefox-zip.mjs",
+    "zip:all": "npm run zip && npm run zip:firefox",
     "compile": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

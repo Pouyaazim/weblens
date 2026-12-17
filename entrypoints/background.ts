@@ -35,9 +35,11 @@ async function resolveActiveTab(): Promise<{ tabId: number; url: string } | { er
 }
 
 export default defineBackground(() => {
-  browser.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch(() => undefined);
+  // Chrome: Side Panel. Firefox از sidebar_action استفاده می‌کند و این API را ندارد.
+  const sidePanel = (browser as typeof browser & {
+    sidePanel?: { setPanelBehavior: (options: { openPanelOnActionClick: boolean }) => Promise<void> };
+  }).sidePanel;
+  sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
 
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     if (sender.url !== browser.runtime.getURL('/sidepanel.html') || sender.id !== browser.runtime.id) return false;

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { analyzePage } from '@/services/analysis-service';
 import { buildReport } from '@/services/reporting/report-builder';
-import { exportHtml, exportJson } from '@/services/reporting/export';
+import { exportHtml, exportJson, exportMarkdown, prepareExport } from '@/services/reporting/export';
+import { sliceAnalysis } from '@/services/reporting/sections';
 import { articlePage } from '../fixtures/pages';
 
 describe('Report Builder and Export', () => {
@@ -41,5 +42,27 @@ describe('Report Builder and Export', () => {
     const json = JSON.parse(exportJson(result)) as Record<string, unknown>;
     expect(json.engineVersion).toBe(result.engineVersion);
     expect(Array.isArray(json.issues)).toBe(true);
+  });
+
+  it('خروجی Markdown و برش بخشی درست کار می‌کند', () => {
+    const result = analyzePage(articlePage);
+    const md = exportMarkdown(result, 'summary');
+    expect(md).toContain('# گزارش WebLens');
+    expect(md).toContain('خلاصه و امتیازها');
+    expect(md).toContain('| کلی |');
+
+    const sliced = sliceAnalysis(result, 'actions');
+    expect(sliced.checks).toEqual([]);
+    expect(sliced.issues).toEqual([]);
+    expect(sliced.actionPlan.length).toBeGreaterThan(0);
+
+    const prepared = prepareExport(result, 'md', 'issues');
+    expect(prepared.filename).toContain('issues');
+    expect(prepared.filename.endsWith('.md')).toBe(true);
+    expect(prepared.print).toBe(false);
+
+    const pdf = prepareExport(result, 'pdf', 'all');
+    expect(pdf.print).toBe(true);
+    expect(pdf.content).toContain('<!DOCTYPE html>');
   });
 });

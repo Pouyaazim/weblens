@@ -1,5 +1,5 @@
 /**
- * سرویس گزارش و خروجی — JSON، HTML مستقل و چاپ گزارش.
+ * سرویس گزارش و خروجی — JSON، HTML، Markdown و چاپ/PDF.
  * گزارش HTML از ساختار Report Builder ساخته می‌شود و شامل یافته‌ها، شواهد،
  * برنامهٔ اقدام و محدودیت‌هاست.
  */
@@ -8,9 +8,157 @@ import { formatDateFa, formatScore } from '@/utils/format';
 import { scoreEvidence } from '@/engines/v2/scoring';
 import { describeLink } from '@/services/extraction/local-probe';
 import { buildReport } from './report-builder';
+import {
+  type ExportFormat,
+  type ExportSectionId,
+  sectionLabel,
+  sliceAnalysis,
+} from './sections';
 
 export function exportJson(result: AnalysisResult): string {
   return JSON.stringify(result, null, 2);
+}
+
+/** خروجی Markdown قابل‌خواندن برای همان برش گزارش. */
+export function exportMarkdown(result: AnalysisResult, section: ExportSectionId = 'all'): string {
+  const data = sliceAnalysis(result, section);
+  const lines: string[] = [
+    `# گزارش WebLens — ${data.title}`,
+    '',
+    `- **بخش:** ${sectionLabel(section)}`,
+    `- **صفحه:** ${data.url}`,
+    `- **زمان تحلیل:** ${formatDateFa(data.analyzedAt)}`,
+    `- **موتور:** ${data.engineVersion ?? '—'}`,
+    '',
+    '## امتیازها',
+    '',
+    `| معیار | امتیاز |`,
+    `| --- | ---: |`,
+    `| کلی | ${formatScore(data.scores.overall)} |`,
+    `| سئوی فنی | ${formatScore(data.scores.technicalSeo)} |`,
+    `| کیفیت محتوا | ${formatScore(data.scores.contentQuality)} |`,
+    `| آمادگی GEO | ${formatScore(data.scores.geoReadiness)} |`,
+    `| متادیتا | ${formatScore(data.scores.metadata)} |`,
+    '',
+  ];
+
+  if (section === 'all' || section === 'summary') {
+    lines.push(
+      '## خلاصه وضعیت',
+      '',
+      `- بحرانی: ${data.summary.critical}`,
+      `- بالا: ${data.summary.high}`,
+      `- متوسط: ${data.summary.medium}`,
+      `- پایین: ${data.summary.low}`,
+      `- موفق: ${data.summary.passed}`,
+      `- ناموفق: ${data.summary.failed}`,
+      '',
+    );
+  }
+
+  if (data.issues.length > 0) {
+    lines.push('## یافته‌ها', '');
+    for (const issue of data.issues) {
+      lines.push(
+        `### ${issue.title}`,
+        '',
+        `- شدت: ${SEVERITY_FA[issue.severity]}`,
+        `- اطمینان: ${CONFIDENCE_FA[issue.confidence]}`,
+        `- پیشنهاد: ${issue.recommendation}`,
+      );
+      if (issue.evidence.length) {
+        lines.push('- شواهد:');
+        for (const item of issue.evidence) lines.push(`  - \`${item.replace(/`/g, "'")}\``);
+      }
+      lines.push('');
+    }
+  }
+
+  if (data.actionPlan.length > 0) {
+    lines.push('## برنامهٔ اقدام', '');
+    for (const group of data.actionPlan) {
+      lines.push(`### ${group.title}`, '', group.description, '');
+      for (const item of group.items) {
+        lines.push(`- **${item.title}** — ${item.action}`);
+      }
+      lines.push('');
+    }
+  }
+
+  if (data.checks.length > 0 && section !== 'issues' && section !== 'actions') {
+    lines.push('## بررسی‌ها', '');
+    for (const check of data.checks) {
+      lines.push(`- **${check.title}** (${check.status}): ${check.description}`);
+    }
+    lines.push('');
+  }
+
+  if (data.limitations.length > 0 && (section === 'all' || section === 'summary')) {
+    lines.push('## محدودیت‌ها', '');
+    for (const item of data.limitations) lines.push(`- ${item}`);
+    lines.push('');
+  }
+
+  lines.push('_این گزارش توسط WebLens تولید شده است. امتیازها معیار رسمی موتورهای جست‌وجو نیستند._', '');
+  return lines.join('\n');
+}
+
+/** نام فایل و محتوای خروجی بر اساس قالب و بخش. PDF از طریق چاپ/Save as PDF. */
+export function prepareExport(
+  result: AnalysisResult,
+  format: ExportFormat,
+  section: ExportSectionId = 'all',
+): { filename: string; content: string; mime: string; print: boolean } {
+  const sliced = sliceAnalysis(result, section);
+  const stamp = result.id.slice(0, 8);
+  const sectionSlug = section === 'all' ? 'full' : section;
+  const base = `weblens-${sectionSlug}-${stamp}`;
+
+  if (format === 'json') {
+    return {
+      filename: `${base}.json`,
+      content: exportJson(sliced),
+      mime: 'application/json;charset=utf-8',
+      print: false,
+    };
+  }
+  if (format === 'md') {
+    return {
+      filename: `${base}.md`,
+      content: exportMarkdown(result, section),
+      mime: 'text/markdown;charset=utf-8',
+      print: false,
+    };
+  }
+  const html = exportHtml(sliced);
+  if (format === 'pdf') {
+    return {
+      filename: `${base}.pdf`,
+      content: html,
+      mime: 'text/html;charset=utf-8',
+      print: true,
+    };
+  }
+  return {
+    filename: `${base}.html`,
+    content: html,
+    mime: 'text/html;charset=utf-8',
+    print: false,
+  };
+}
+
+/** دانلود یا باز کردن دیالوگ چاپ (برای PDF) بر اساس انتخاب کاربر. */
+export function downloadExport(
+  result: AnalysisResult,
+  format: ExportFormat,
+  section: ExportSectionId = 'all',
+): void {
+  const prepared = prepareExport(result, format, section);
+  if (prepared.print) {
+    printHtml(prepared.content);
+    return;
+  }
+  downloadFile(prepared.filename, prepared.content, prepared.mime);
 }
 
 function escapeHtml(s: string): string {

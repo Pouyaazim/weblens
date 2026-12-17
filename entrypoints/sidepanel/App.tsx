@@ -14,6 +14,7 @@ import { ContentTab } from '@/features/content-intelligence/ContentTab';
 import { GeoTab } from '@/features/geo-intelligence/GeoTab';
 import { AuditTab } from '@/features/audit/AuditTab';
 import { ReportsTab } from '@/features/reports/ReportsTab';
+import { ExportPanel } from '@/features/reports/ExportPanel';
 import { SettingsTab } from '@/features/settings/SettingsTab';
 import { Button } from '@/components/ui/Button';
 import { Spinner, EmptyState, ErrorState, Notice } from '@/components/ui/States';
@@ -218,6 +219,7 @@ export default function App() {
               <div className="space-y-4">
                 <OverviewTab showDetails={showDetails} onSaveWeights={(weights) => updateReport((current) =>
                   current.evidenceReport ? { ...current, readinessProfile: { criteriaVersion: current.evidenceReport.criteriaVersion, weights } } : current)} />
+                <ExportPanel result={result} />
                 <Button variant="secondary" onClick={() => setShowDetails((value) => !value)}>
                   {showDetails ? 'بستن جزئیات' : 'جزئیات'}
                 </Button>
