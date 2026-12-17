@@ -10,18 +10,18 @@ const STATUS_FA: Record<CheckStatus, string> = {
 };
 
 const STATUS_COLORS: Record<CheckStatus, string> = {
-  pass: 'bg-teal/15 text-teal-deep dark:bg-teal/20 dark:text-sea',
-  fail: 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300',
-  warning: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-  'not-applicable': 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  pass: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  fail: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
+  warning: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
+  'not-applicable': 'bg-white/5 text-[var(--lens-muted)]',
 };
 
 const SEVERITY_COLORS: Record<Severity, string> = {
-  critical: 'bg-red-600 text-white',
-  high: 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300',
-  medium: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-  low: 'bg-teal/15 text-teal-deep dark:bg-teal/20 dark:text-sea',
-  info: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  critical: 'bg-[var(--lens-danger)] text-[#1c140b]',
+  high: 'bg-[rgba(232,160,144,0.16)] text-[var(--lens-danger)]',
+  medium: 'bg-[rgba(224,179,106,0.16)] text-[var(--lens-brass)]',
+  low: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  info: 'bg-white/5 text-[var(--lens-muted)]',
 };
 
 export const CONFIDENCE_FA: Record<ConfidenceLevel, string> = {
@@ -31,9 +31,9 @@ export const CONFIDENCE_FA: Record<ConfidenceLevel, string> = {
 };
 
 const CONFIDENCE_COLORS: Record<ConfidenceLevel, string> = {
-  high: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-  medium: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-  low: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  high: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  medium: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
+  low: 'bg-white/5 text-[var(--lens-muted)]',
 };
 
 export const FINDING_TYPE_FA: Record<FindingType, string> = {
@@ -45,11 +45,11 @@ export const FINDING_TYPE_FA: Record<FindingType, string> = {
 };
 
 const FINDING_TYPE_COLORS: Record<FindingType, string> = {
-  verified: 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300',
-  risk: 'bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300',
-  opportunity: 'bg-teal/15 text-teal-deep dark:bg-teal/20 dark:text-sea',
-  heuristic: 'bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300',
-  informational: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  verified: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
+  risk: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
+  opportunity: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  heuristic: 'bg-white/5 text-[var(--lens-muted)]',
+  informational: 'bg-white/5 text-[var(--lens-muted)]',
 };
 
 const ANALYSIS_KIND_FA: Record<AnalysisKind, string> = {
@@ -75,15 +75,15 @@ export function FindingTypeBadge({ type }: { type: FindingType }) {
 }
 
 export function AnalysisKindBadge({ kind }: { kind: AnalysisKind }) {
-  return <span className="inline-block rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{ANALYSIS_KIND_FA[kind]}</span>;
+  return <span className="inline-block rounded-lg bg-white/5 px-2 py-0.5 text-[11px] font-medium text-[var(--lens-muted)]">{ANALYSIS_KIND_FA[kind]}</span>;
 }
 
 export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
   const tones = {
-    neutral: 'bg-black/5 text-ink-soft dark:bg-white/10 dark:text-slate-200',
-    good: 'bg-teal/10 text-teal-deep dark:bg-teal/20 dark:text-sea',
-    warn: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-    bad: 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300',
+    neutral: 'bg-white/5 text-[var(--lens-muted)]',
+    good: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+    warn: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
+    bad: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
   };
   return <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-medium ${tones[tone]}`}>{children}</span>;
 }

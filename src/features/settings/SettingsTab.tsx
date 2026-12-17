@@ -29,9 +29,9 @@ export function SettingsTab() {
             value={settings.theme}
             onChange={(e) => void update({ theme: e.target.value as 'light' | 'dark' | 'system' })}
           >
-            <option value="system">سیستم</option>
-            <option value="light">روشن</option>
             <option value="dark">تیره</option>
+            <option value="light">روشن</option>
+            <option value="system">سیستم</option>
           </select>
         </label>
         <label className="mt-3 block text-sm">

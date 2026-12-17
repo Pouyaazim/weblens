@@ -21,7 +21,7 @@ export default defineConfig({
     name: 'WebLens — وب‌لنز',
     short_name: 'WebLens',
     description: 'افزونه متن‌باز و کاملاً رایگان برای تحلیل SEO فنی، کیفیت محتوا و آمادگی GEO صفحات وب',
-    version: '0.1.5',
+    version: '0.1.6',
     permissions: [...REQUIRED_PERMISSIONS, ...(googleClientId ? ['identity' as const] : [])],
     ...(googleClientId ? { oauth2: {
       client_id: googleClientId,

@@ -6,16 +6,16 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS = {
-  primary: 'bg-ink text-white hover:bg-teal-deep disabled:opacity-45',
-  secondary: 'bg-white text-ink-soft border border-line hover:border-teal hover:text-teal-deep dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600 disabled:opacity-45',
-  danger: 'bg-red-600 text-white hover:bg-red-700 disabled:opacity-45',
-  ghost: 'text-ink-soft hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-45',
+  primary: 'bg-[var(--lens-brass)] text-[#1c140b] hover:brightness-110 disabled:opacity-45 shadow-[0_10px_24px_rgba(224,179,106,0.16)]',
+  secondary: 'bg-transparent text-[var(--lens-ink)] border border-[var(--lens-line)] hover:border-[var(--lens-teal)] hover:text-[var(--lens-teal)] disabled:opacity-45',
+  danger: 'bg-[rgba(232,160,144,0.16)] text-[var(--lens-danger)] border border-[rgba(232,160,144,0.35)] hover:bg-[rgba(232,160,144,0.24)] disabled:opacity-45',
+  ghost: 'text-[var(--lens-muted)] hover:text-[var(--lens-ink)] hover:bg-white/5 disabled:opacity-45',
 };
 
 export function Button({ variant = 'primary', children, className = '', ...rest }: Props) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-extrabold transition-[transform,background,color,border-color,filter] duration-200 disabled:cursor-not-allowed hover:-translate-y-px ${VARIANTS[variant]} ${className}`}
       {...rest}
     >
       {children}

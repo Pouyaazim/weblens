@@ -9,7 +9,7 @@ export interface UserSettings {
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  theme: 'system',
+  theme: 'dark',
   language: 'fa',
   autoSaveReports: true,
   aiContextLimit: 6000,

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-line/80 bg-white/90 p-4 dark:border-slate-700/80 dark:bg-slate-900/70 ${className}`}>
+    <div className={`rounded-[18px] border border-[var(--lens-line)] bg-[rgba(255,255,255,0.03)] p-4 ${className}`}>
       {children}
     </div>
   );

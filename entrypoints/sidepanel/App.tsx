@@ -134,13 +134,13 @@ export default function App() {
     <div className="lens-shell">
       <header className="lens-header">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="lens-brand"><span aria-hidden="true" className="lens-mark" />WebLens</h1>
+          <h1 className="lens-brand"><span aria-hidden="true" className="lens-mark" />وب‌لنز</h1>
           {status === 'success' && (
             <Button variant="secondary" onClick={() => void analyze()}>تحلیل دوباره</Button>
           )}
         </div>
         {section === 'audit' && (
-          <form className="lens-url mt-3" onSubmit={(event) => { event.preventDefault(); void analyze(); }}>
+          <form className="lens-url" onSubmit={(event) => { event.preventDefault(); void analyze(); }}>
             <input
               className="mono ltr"
               dir="ltr"
@@ -158,18 +158,17 @@ export default function App() {
         )}
         {section === 'audit' && (
           <details className="mt-2 text-xs">
-            <summary className="cursor-pointer text-[var(--lens-muted)]">گزینه‌های پیشرفته</summary>
-            <label className="mt-2 block">
+            <summary className="cursor-pointer">گزینه‌های پیشرفته</summary>
+            <label className="mt-2 block text-[var(--lens-muted)]">
               متن robots.txt
-              <textarea className="mt-1 w-full rounded border p-2" dir="ltr" rows={3} maxLength={512000} disabled={status === 'loading'} value={robotsText} onChange={(event) => setRobotsText(event.currentTarget.value)} />
+              <textarea className="mt-1 w-full rounded-xl border p-2" dir="ltr" rows={3} maxLength={512000} disabled={status === 'loading'} value={robotsText} onChange={(event) => setRobotsText(event.currentTarget.value)} />
             </label>
-            <label className="mt-2 block">
+            <label className="mt-2 block text-[var(--lens-muted)]">
               XML نقشه سایت
-              <textarea className="mt-1 w-full rounded border p-2" dir="ltr" rows={3} maxLength={1000000} disabled={status === 'loading'} value={sitemapText} onChange={(event) => setSitemapText(event.currentTarget.value)} />
+              <textarea className="mt-1 w-full rounded-xl border p-2" dir="ltr" rows={3} maxLength={1000000} disabled={status === 'loading'} value={sitemapText} onChange={(event) => setSitemapText(event.currentTarget.value)} />
             </label>
           </details>
         )}
-        {result && section === 'audit' && <p className="mono ltr mt-2 truncate text-left text-xs text-[var(--lens-muted)]">{result.url}</p>}
         {storageError && <div className="mt-2"><Notice tone="warn">نتیجه آماده است. ذخیره خودکار گزارش انجام نشد.</Notice></div>}
       </header>
 
@@ -209,7 +208,11 @@ export default function App() {
             {status === 'loading' && <Spinner label="در حال بررسی صفحه..." />}
             {status === 'error' && <ErrorState message={error ?? 'تحلیل انجام نشد.'} onRetry={() => void analyze()} />}
             {status === 'idle' && (
-              <EmptyState title="صفحهٔ فعال را تحلیل کنید" description="روی آیکون وب‌لنز بزنید، بعد با یک کلیک امتیاز سئوی فنی، محتوا و GEO را ببینید." />
+              <EmptyState
+                title="صفحه را ببین"
+                description="روی آیکون وب‌لنز بزن، بعد شروع تحلیل را بزن."
+                action={<Button onClick={() => void analyze()}>شروع تحلیل</Button>}
+              />
             )}
             {status === 'success' && result && (
               <div className="space-y-4">
