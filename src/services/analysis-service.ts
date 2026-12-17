@@ -11,8 +11,9 @@ import { runGeoChecks } from '@/engines/geo/engine';
 import { computeScores } from '@/engines/scoring/engine';
 import { buildRecommendations, summarizeChecks } from '@/engines/recommendations/engine';
 import { generateId } from '@/utils/id';
+import { analyzeEvidence } from '@/engines/v2/report';
 
-export function analyzePage(page: PageData): AnalysisResult {
+export function analyzePage(page: PageData, robotsText?: string, sitemapText?: string): AnalysisResult {
   const checks = [
     ...runTechnicalSeoChecks(page),
     ...runContentChecks(page),
@@ -21,6 +22,8 @@ export function analyzePage(page: PageData): AnalysisResult {
   ];
   const scores = computeScores(checks);
   return {
+    algorithmVersion: 'V1',
+    evidenceReport: analyzeEvidence(page, robotsText, sitemapText),
     id: generateId('analysis'),
     url: page.url,
     title: page.title || page.url,

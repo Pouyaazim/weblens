@@ -5,8 +5,10 @@ import { SeverityBadge } from '@/components/shared/Badges';
 import { formatDateFa, formatNumberFa } from '@/utils/format';
 import { SEVERITY_LABELS_FA } from '@/constants/severities';
 import type { Severity } from '@/types/analysis';
+import { EvidenceReport } from './EvidenceReport';
+import type { ReadinessWeights } from '@/engines/v2/scoring';
 
-export function OverviewTab() {
+export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: ReadinessWeights) => Promise<void> }) {
   const { result } = useAnalysisStore();
   if (!result) return null;
   const { scores, summary, recommendations } = result;
@@ -15,7 +17,10 @@ export function OverviewTab() {
 
   return (
     <div className="space-y-4">
+      {result.evidenceReport && <EvidenceReport key={result.id} report={result.evidenceReport} onSaveWeights={onSaveWeights}
+        weights={result.readinessProfile?.criteriaVersion === result.evidenceReport.criteriaVersion ? result.readinessProfile?.weights : undefined} />}
       <Card>
+        <h3 className="font-bold">امتیازهای الگوریتم V1</h3>
         <div className="flex flex-wrap items-center justify-around gap-4">
           <ScoreGauge score={scores.overall} label="امتیاز کلی صفحه" size={130} />
           <ScoreGauge score={scores.technicalSeo} label="سئوی فنی" />

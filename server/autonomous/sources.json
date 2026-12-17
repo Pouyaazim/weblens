@@ -1,0 +1,20 @@
+[
+  {"url":"https://www.w3.org/standards/","industry":"web standards","kind":"reference"},
+  {"url":"https://www.rfc-editor.org/standards","industry":"internet standards","kind":"reference"},
+  {"url":"https://docs.python.org/3/tutorial/","industry":"software","kind":"documentation"},
+  {"url":"https://doc.rust-lang.org/book/","industry":"software","kind":"documentation"},
+  {"url":"https://www.debian.org/intro/about","industry":"software","kind":"organization"},
+  {"url":"https://www.gnu.org/philosophy/","industry":"software","kind":"editorial"},
+  {"url":"https://www.usa.gov/","industry":"public services","kind":"service"},
+  {"url":"https://www.canada.ca/en.html","industry":"public services","kind":"service"},
+  {"url":"https://www.nist.gov/","industry":"public research","kind":"organization"},
+  {"url":"https://www.nasa.gov/","industry":"aerospace","kind":"news"},
+  {"url":"https://www.noaa.gov/","industry":"weather","kind":"organization"},
+  {"url":"https://www.usgs.gov/","industry":"earth science","kind":"organization"},
+  {"url":"https://www.loc.gov/","industry":"libraries","kind":"discovery"},
+  {"url":"https://openstax.org/","industry":"education","kind":"catalog"},
+  {"url":"https://www.iana.org/domains/reserved","industry":"internet infrastructure","kind":"reference"},
+  {"url":"https://www.gutenberg.org/","industry":"publishing","kind":"catalog"},
+  {"url":"https://www.si.edu/","industry":"museums","kind":"discovery"},
+  {"url":"https://www.energy.gov/","industry":"energy","kind":"news"}
+]

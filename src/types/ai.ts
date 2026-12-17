@@ -55,7 +55,7 @@ export type AiErrorCode =
 
 export class AiError extends Error {
   code: AiErrorCode;
-  constructor(code: AiErrorCode, message: string) {
+  constructor(code: AiErrorCode, message: string, readonly httpStatus?: number) {
     super(message);
     this.name = 'AiError';
     this.code = code;

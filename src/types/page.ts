@@ -30,6 +30,7 @@ export interface ExtractedMeta {
 }
 
 export interface ExtractedJsonLd {
+  skipped?: boolean | undefined;
   raw: string;
   parsed: unknown;
   parseError: string | null;
@@ -43,6 +44,15 @@ export interface ExtractedParagraph {
 
 /** داده خام و اعتبارسنجی‌شده صفحه که موتورهای تحلیل روی آن کار می‌کنند. */
 export interface PageData {
+  mainContent?: { text: string; root: string; truncated: boolean } | undefined;
+  technicalSnapshot?: {
+    microdataTypes?: string[] | undefined;
+    rdfaTypes?: string[] | undefined;
+    baseUrl: string;
+    canonicalHrefs: string[];
+    canonicalTruncated: boolean;
+    navigation: { status: number | null; redirects: number; ttfbMs: number | null } | null;
+  } | undefined;
   url: string;
   protocol: 'http:' | 'https:' | 'other';
   title: string;

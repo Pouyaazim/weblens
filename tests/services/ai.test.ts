@@ -34,12 +34,7 @@ describe('AI Client', () => {
   beforeEach(() => { vi.unstubAllGlobals(); });
 
   function mockResponse(status: number, body: unknown) {
-    return {
-      ok: status >= 200 && status < 300,
-      status,
-      json: async () => body,
-      text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
-    };
+    return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
   }
 
   function mockFetch(handler: (url: string, init?: RequestInit) => unknown) {

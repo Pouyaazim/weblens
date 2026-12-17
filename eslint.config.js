@@ -3,9 +3,19 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['.output', '.wxt', 'node_modules', 'dist'] },
+  { ignores: ['.output', '.wxt', 'node_modules', 'dist', 'weblens/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ['server/**/*.mjs'],
+    languageOptions: { globals: {
+      AbortSignal: 'readonly', Buffer: 'readonly', URL: 'readonly', console: 'readonly', fetch: 'readonly', process: 'readonly',
+    } },
+  },
+  {
+    files: ['src/shared/**/*.mjs'],
+    languageOptions: { globals: { URL: 'readonly', TextEncoder: 'readonly' } },
+  },
   {
     plugins: { 'react-hooks': reactHooks },
     rules: {

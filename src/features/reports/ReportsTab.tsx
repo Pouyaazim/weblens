@@ -6,22 +6,33 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Spinner, EmptyState } from '@/components/ui/States';
 import { formatDateFa, formatScore } from '@/utils/format';
+import { compareReports } from '@/services/reporting/compare';
 
 export function ReportsTab() {
   const [reports, setReports] = useState<StoredReport[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [minScore, setMinScore] = useState('');
   const [selected, setSelected] = useState<StoredReport | null>(null);
+  const [baselineId, setBaselineId] = useState('');
+  const baseline = reports.find((report) => report.id === baselineId && report.url === selected?.url && report.id !== selected?.id);
+  const comparison = selected && baseline ? compareReports(baseline.result, selected.result) : null;
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError('');
     listReports({
       query: query || undefined,
       minScore: minScore ? Number(minScore) : undefined,
     }).then((data) => {
       if (!cancelled) setReports(data);
+    }).catch(() => {
+      if (!cancelled) {
+        setReports([]);
+        setError('خواندن تاریخچهٔ ذخیره‌شده ممکن نشد.');
+      }
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -65,7 +76,7 @@ export function ReportsTab() {
         </div>
       </Card>
 
-      {reports.length === 0 ? (
+      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : reports.length === 0 ? (
         <EmptyState title="گزارشی ذخیره نشده است" description="پس از تحلیل صفحه، گزارش به‌صورت خودکار در دستگاه شما ذخیره می‌شود." />
       ) : (
         <div className="space-y-2">
@@ -89,6 +100,21 @@ export function ReportsTab() {
                   <Button variant="secondary" className="text-xs" onClick={() => downloadFile(`weblens-report-${r.id}.json`, exportJson(r.result), 'application/json')}>خروجی JSON</Button>
                   <Button variant="secondary" className="text-xs" onClick={() => downloadFile(`weblens-report-${r.id}.html`, exportHtml(r.result), 'text/html')}>خروجی HTML</Button>
                   <Button variant="secondary" className="text-xs" onClick={() => window.print()}>چاپ گزارش</Button>
+                  <div className="w-full space-y-1 text-xs">
+                    <p>نسخهٔ معیار · {r.result.evidenceReport?.criteriaVersion ?? 'V1'}</p>
+                    <label>مقایسه با تحلیل قدیمی‌تر همین URL
+                      <select className="mx-2 rounded border" value={baseline?.id ?? ''} onChange={(event) => setBaselineId(event.target.value)}>
+                        <option value="">انتخاب گزارش</option>
+                        {reports.filter((item) => item.url === r.url && item.analyzedAt < r.analyzedAt)
+                          .map((item) => <option key={item.id} value={item.id}>{formatDateFa(item.analyzedAt)}</option>)}
+                      </select>
+                    </label>
+                    {baseline && !comparison && <p>نسخهٔ معیارهای دو گزارش برای مقایسه یکسان نیست.</p>}
+                    {comparison?.length === 0 && <p>وضعیت معیارهای مشترک تغییری نکرده است.</p>}
+                    {comparison?.map((change) => <p key={change.id}>
+                      {change.name} · {change.direction === 'better' ? 'بهبود' : change.direction === 'worse' ? 'افت' : 'تغییر دسترسی به داده'}
+                    </p>)}
+                  </div>
                 </div>
               )}
             </Card>

@@ -2,6 +2,19 @@
 import { z } from 'zod';
 
 export const PageDataSchema = z.object({
+  mainContent: z.object({ text: z.string().max(40000), root: z.string().max(30), truncated: z.boolean() }).optional(),
+  technicalSnapshot: z.object({
+    microdataTypes: z.array(z.string().max(250)).max(50).optional(),
+    rdfaTypes: z.array(z.string().max(250)).max(50).optional(),
+    baseUrl: z.string(),
+    canonicalHrefs: z.array(z.string()).max(32),
+    canonicalTruncated: z.boolean(),
+    navigation: z.object({
+      status: z.number().int().min(100).max(599).nullable(),
+      redirects: z.number().int().nonnegative(),
+      ttfbMs: z.number().nonnegative().nullable(),
+    }).nullable(),
+  }).optional(),
   url: z.string().min(1),
   protocol: z.enum(['http:', 'https:', 'other']),
   title: z.string(),
@@ -16,7 +29,8 @@ export const PageDataSchema = z.object({
   metas: z.array(z.object({ name: z.string(), property: z.string(), content: z.string() })),
   openGraph: z.record(z.string(), z.string()),
   twitterCard: z.record(z.string(), z.string()),
-  jsonLd: z.array(z.object({ raw: z.string(), parsed: z.unknown(), parseError: z.string().nullable(), types: z.array(z.string()) })),
+  jsonLd: z.array(z.object({ raw: z.string(), parsed: z.unknown(), parseError: z.string().nullable(),
+    types: z.array(z.string()), skipped: z.boolean().optional() })),
   paragraphs: z.array(z.object({ text: z.string(), wordCount: z.number() })),
   visibleText: z.string(),
   wordCount: z.number().nonnegative(),

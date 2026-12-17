@@ -2,6 +2,15 @@
  * تایپ‌های موتورهای تحلیل، امتیازدهی و پیشنهادها.
  */
 import type { PageData } from './page';
+import type { EvidenceReport } from '@/engines/v2/report';
+import type { PerformanceReport } from '@/services/performance/pagespeed';
+import type { SemanticReport } from '@/services/ai/evidence-analysis';
+import type { SearchVisibility } from '@/services/visibility/search';
+import type { CitationExperiment } from '@/services/visibility/citations';
+import type { SiteCrawl } from '@/services/extraction/site-crawl';
+import type { LinkHealthReport } from '@/services/extraction/local-probe';
+import type { VocabularyReport } from '@/services/extraction/schema-vocabulary';
+import type { ReadinessWeights } from '@/engines/v2/scoring';
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 
@@ -62,6 +71,17 @@ export interface Recommendation {
 }
 
 export interface AnalysisResult {
+  performanceReports?: PerformanceReport[];
+  semanticReport?: SemanticReport;
+  searchVisibility?: SearchVisibility[];
+  citationExperiment?: CitationExperiment;
+  citationHistory?: CitationExperiment[];
+  siteCrawl?: SiteCrawl;
+  linkHealth?: LinkHealthReport;
+  schemaVocabulary?: VocabularyReport;
+  readinessProfile?: { criteriaVersion: string; weights: ReadinessWeights };
+  algorithmVersion?: 'V1';
+  evidenceReport?: EvidenceReport;
   id: string;
   url: string;
   title: string;
