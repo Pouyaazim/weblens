@@ -80,7 +80,5 @@ WebLens یک افزونه Chrome (Manifest V3) است که با WXT، React و T
 ## امنیت
 
 - حداقل مجوزهای Chrome: `activeTab`، `sidePanel`، `storage`، `scripting`
+- فقط `http://127.0.0.1/*` برای کاوشگر محلی اختیاری
 - هیچ کد خارجی یا Remote Hosted Code اجرا نمی‌شود
-- کلید API فقط در Chrome Storage محلی است
-- درخواست AI فقط با اقدام صریح کاربر انجام می‌شود
-- پرامپت‌ها شامل دستورالعمل ضد Prompt Injection هستند

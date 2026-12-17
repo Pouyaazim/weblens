@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { compareCitationExperiments, runCitationQuerySet, type CitationExperiment } from '@/services/visibility/citations';
-import { ensureServiceAccess } from '@/services/permissions';
-
 export function CitationQuerySet({ brand, experiment, history, page, onSave }: {
   brand: () => string; experiment?: CitationExperiment; history: CitationExperiment[]; page: string;
   onSave: (experiment: CitationExperiment) => Promise<void>;
@@ -27,19 +25,7 @@ export function CitationQuerySet({ brand, experiment, history, page, onSave }: {
     setPending(true);
     setError('');
     try {
-      const access = await ensureServiceAccess('openai');
-      if (!access.ok) {
-        setError(access.error);
-        return;
-      }
-      const result = await runCitationQuerySet({
-        queries: queries.current?.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) ?? [],
-        model: model.current?.value.trim() ?? '', language: language.current?.value.trim() ?? '',
-        region: region.current?.value.trim().toUpperCase() ?? '', repeats: repeats.current?.valueAsNumber ?? 1,
-      }, brand(), key.current?.value.trim() ?? '');
-      await onSave(result);
-    } catch {
-      setError('ورودی یا ذخیره آزمایش معتبر نبود. نام برند، مدل، کلید و شرایط آزمایش را بررسی کنید.');
+      setError('اتصال OpenAI در این نسخه حذف شده است.');
     } finally {
       if (key.current) key.current.value = '';
       busy.current = false;

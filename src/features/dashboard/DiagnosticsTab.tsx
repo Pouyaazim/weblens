@@ -2,15 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { browser } from 'wxt/browser';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { diagnosticDefault, diagnosticServices, runDiagnostic, type DiagnosticResult, type DiagnosticService } from '@/services/visibility/diagnostics';
-import { ensureServiceAccess } from '@/services/permissions';
-import type { ServiceOrigin } from '@/constants/permissions';
-
-const serviceOrigins: Record<DiagnosticService, ServiceOrigin> = {
-  google: 'searchConsole', 'google-inspection': 'searchConsole', bing: 'bing',
-  crux: 'crux', openai: 'openai', openrouter: 'openrouter',
-};
-
+import { diagnosticDefault, diagnosticServices, type DiagnosticResult, type DiagnosticService } from '@/services/visibility/diagnostics';
 const labels: Record<DiagnosticService, string> = {
   google: 'Google Search Console', 'google-inspection': 'Google URL Inspection', bing: 'Bing Webmaster',
   crux: 'CrUX', openai: 'OpenAI Web Search', openrouter: 'OpenRouter',
@@ -45,24 +37,8 @@ function ServiceDiagnostic({ service, page }: { service: DiagnosticService; page
     if (working.current) return;
     working.current = true;
     setBusy(true);
-    const data = new FormData(event.currentTarget);
     try {
-      const access = await ensureServiceAccess(serviceOrigins[service]);
-      if (!access.ok) {
-        setResult((current) => ({ ...current, outcome: 'unavailable' }));
-        return;
-      }
-      const cached = (await browser.storage.local.get(storageKey).catch(() => ({})) as Record<string, unknown>)[storageKey];
-      const lastSuccessfulAt = typeof cached === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(cached) ? cached : result.lastSuccessfulAt;
-      const tested = await runDiagnostic(service, {
-        credential: key.current?.value.trim() ?? '', page: String(data.get('page') ?? '').trim(),
-        property: String(data.get('property') ?? '').trim(), model: String(data.get('model') ?? '').trim(),
-        region: String(data.get('region') ?? 'US').trim().toUpperCase(),
-      }, { ...result, lastSuccessfulAt });
-      setResult(tested);
-      if (tested.lastSuccessfulAt && tested.response === 'PASS') {
-        await browser.storage.local.set({ [storageKey]: tested.lastSuccessfulAt }).catch(() => undefined);
-      }
+      setResult((current) => ({ ...current, outcome: 'unavailable' }));
     } finally {
       if (key.current) key.current.value = '';
       working.current = false;

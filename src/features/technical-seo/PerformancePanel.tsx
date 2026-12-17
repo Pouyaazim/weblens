@@ -3,8 +3,6 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { fieldVitalBand, requestCrux, requestPageSpeed, type PerformanceDevice, type PerformanceReport } from '@/services/performance/pagespeed';
 import { formatDateFa } from '@/utils/format';
-import { ensureServiceAccess } from '@/services/permissions';
-
 export function PerformancePanel({ url, reports, onResult }: {
   url: string;
   reports: readonly PerformanceReport[];
@@ -22,15 +20,8 @@ export function PerformancePanel({ url, reports, onResult }: {
     setPending(true);
     setError('');
     try {
-      const access = await ensureServiceAccess(crux ? 'crux' : 'pagespeed');
-      if (!access.ok) {
-        setError(access.error);
-        return;
-      }
-      const key = keyInput.current?.value.trim() ?? '';
-      await onResult(crux ? await requestCrux(url, strategy, key) : await requestPageSpeed(url, strategy, key));
-    } catch (cause) {
-      setError(cause instanceof Error && /^(PageSpeed|CrUX)/.test(cause.message) ? cause.message : 'دریافت یا ذخیرهٔ نتیجه ممکن نشد.');
+      void crux;
+      setError('اندازه‌گیری بیرونی در این نسخه حذف شده است.');
     } finally {
       running.current = false;
       setPending(false);

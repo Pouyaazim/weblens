@@ -7,8 +7,6 @@ import { parseCitationExperiment, summarizeCitations, type CitationExperiment } 
 import type { AnalysisResult } from '@/types/analysis';
 import { CitationQuerySet } from './CitationQuerySet';
 import { attachSearchEvidence } from '@/engines/v2/search-evidence';
-import { ensureServiceAccess } from '@/services/permissions';
-
 export function VisibilityPanel({ report, onUpdate }: {
   report: AnalysisResult;
   onUpdate: (change: (current: AnalysisResult) => AnalysisResult) => Promise<void>;
@@ -40,43 +38,8 @@ export function VisibilityPanel({ report, onUpdate }: {
     setError('');
     setConnection('');
     try {
-      const access = await ensureServiceAccess(provider === 'bing' ? 'bing' : 'searchConsole');
-      if (!access.ok) {
-        setError(access.error);
-        return;
-      }
-      if (oauth) {
-        const oauthAccess = await ensureServiceAccess('googleAuth');
-        if (!oauthAccess.ok) {
-          setError(oauthAccess.error);
-          return;
-        }
-      }
-      const selection = { provider, dimension, page: report.url, property: property.current?.value.trim() ?? '',
-        start: start.current?.value ?? '', end: end.current?.value ?? '', inspect };
-      const request = (credential: string) => loadSearchVisibility({ ...selection, credential });
-      const data = oauth ? await withGoogleAccess(request) : await request(token.current?.value.trim() ?? '');
-      await onUpdate((current) => ({ ...current,
-        ...(current.evidenceReport ? { evidenceReport: attachSearchEvidence(current.evidenceReport, data) } : {}),
-        searchVisibility: [
-        ...(current.searchVisibility ?? []).filter((item) => item.provider !== data.provider || item.dimension !== data.dimension),
-        data,
-      ] }));
-      setConnection(data.rows.length ? 'دادهٔ تأییدشده از API دریافت شد.' : 'اتصال موفق بود. API برای این انتخاب ردیفی برنگرداند.');
-      if (provider === 'google' && inspect && !data.inspection) {
-        cooldown.current.google = data.inspectionError?.retryAt ?? 0;
-        setError(`URL Inspection دادهٔ قابل استفاده برنگرداند.${data.inspectionError?.status ? ` HTTP ${data.inspectionError.status}` : ''}`);
-      }
-    } catch (cause) {
-      if (cause instanceof SearchProviderError) {
-        cooldown.current[provider] = cause.retryAt ?? 0;
-        setError(cause.status === 401 ? 'اعتبارنامه منقضی یا نامعتبر است.'
-          : cause.status === 403 ? 'مجوز دارایی، scope و سهمیهٔ API را بررسی کنید.'
-            : cause.status === 429 ? 'سهمیهٔ ارائه‌دهنده محدود شده است. کمی بعد دوباره تلاش کنید.'
-              : `ارائه‌دهنده پاسخ HTTP ${cause.status} داد.`);
-      } else {
-        setError('دریافت یا ذخیرهٔ داده ممکن نشد. اعتبارنامه، دارایی، تاریخ و اتصال را بررسی کنید.');
-      }
+      void oauth;
+      setError('اتصال سرویس‌های جست‌وجو در این نسخه حذف شده است.');
     } finally {
       if (token.current) token.current.value = '';
       active.current = false;

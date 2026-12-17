@@ -14,7 +14,7 @@ export function toUserError(raw: string): string {
 
   const lower = message.toLowerCase();
   if (lower.includes('cannot access') || lower.includes('permission') || lower.includes('host') || lower.includes('manifest')) {
-    return 'دسترسی به این صفحه در حال حاضر وجود ندارد. آدرس را بررسی کنید یا دسترسی همین سایت را تأیید کنید.';
+    return 'خواندن این صفحه ممکن نشد. صفحه را باز بگذارید، روی آیکون وب‌لنز بزنید و دوباره تحلیل را شروع کنید.';
   }
   if (lower.includes('chrome://') || lower.includes('chrome-extension') || lower.includes('not allowed') || lower.includes('cannot be scripted')) {
     return 'این صفحه قابل تحلیل نیست. فقط آدرس‌های http و https پشتیبانی می‌شوند.';

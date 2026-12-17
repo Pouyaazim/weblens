@@ -40,7 +40,10 @@ try {
   await fixture.goto(fixtureUrl);
   await fixture.waitForLoadState('networkidle');
   await fixture.bringToFront();
-  await panel.getByLabel('آدرس سایت').fill(fixtureUrl);
+  await fixture.bringToFront();
+  await panel.bringToFront();
+  await panel.getByRole('button', { name: 'به‌روز', exact: true }).click();
+  await panel.getByLabel('آدرس صفحهٔ فعال').waitFor();
   const action = panel.getByRole('button', { name: 'شروع تحلیل', exact: true });
   await action.evaluate((button) => button.click());
   await panel.getByText('سئوی محتوا', { exact: true }).waitFor();

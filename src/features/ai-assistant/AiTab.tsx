@@ -7,8 +7,6 @@ import { AiError, type AiTask, type AiResult } from '@/types/ai';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Spinner, EmptyState, Notice } from '@/components/ui/States';
-import { ensureServiceAccess } from '@/services/permissions';
-
 const TASKS: Array<{ id: AiTask; label: string; description: string }> = [
   { id: 'meta-title', label: 'تولید Meta Title', description: 'پیشنهاد چند عنوان مناسب برای صفحه' },
   { id: 'meta-description', label: 'تولید Meta Description', description: 'پیشنهاد توضیحات متا برای صفحه' },
@@ -43,29 +41,9 @@ export function AiTab() {
     setLoading(task);
     setError(null);
     try {
-      const access = await ensureServiceAccess('openrouter');
-      if (!access.ok) {
-        setError(access.error);
-        return;
-      }
-      const context = buildPageContext(result!, {
-        limit: settings.aiContextLimit,
-        includePageText: true,
-        extra: task === 'improve-text' && customText.trim() ? { 'متن انتخاب‌شده': customText.trim() } : undefined,
-      });
-      const res = await runAiRequest(
-        ai,
-        { task, payload: context.fields, meta: { truncated: context.truncated, approxInputTokens: context.approxTokens } },
-        settings.aiContextLimit,
-        controller.signal,
-      );
-      setResults((r) => ({ ...r, [task]: res }));
-    } catch (e) {
-      if (e instanceof AiError && e.code === 'aborted') {
-        setError('درخواست لغو شد.');
-      } else {
-        setError(e instanceof AiError ? e.message : 'خطای نامشخص در ارتباط با AI');
-      }
+      void task;
+      void controller;
+      setError('دستیار هوشمند در این نسخه حذف شده است.');
     } finally {
       abortRef.current = null;
       setLoading(null);

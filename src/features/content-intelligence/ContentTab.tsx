@@ -1,18 +1,10 @@
-import { useState } from 'react';
 import { useAnalysisStore } from '@/stores/analysis';
-import { useSettingsStore } from '@/stores/settings';
-import { runAiRequest } from '@/services/ai/client';
-import { buildPageContext } from '@/services/ai/context';
-import { AiError } from '@/types/ai';
-import type { AiResult } from '@/types/ai';
 import { IssueCard } from '@/components/shared/IssueCard';
 import { EmptyState } from '@/components/ui/States';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 import { Chip, ConfidenceBadge } from '@/components/shared/Badges';
 import { formatNumberFa } from '@/utils/format';
 import { INTENT_FA } from '@/engines/content/intelligence';
-import { ensureServiceAccess } from '@/services/permissions';
 
 function Metric({ value, label }: { value: string | number; label: string }) {
   return (
@@ -25,43 +17,12 @@ function Metric({ value, label }: { value: string | number; label: string }) {
 
 export function ContentTab() {
   const { result } = useAnalysisStore();
-  const { settings } = useSettingsStore();
-  const [aiResult, setAiResult] = useState<AiResult | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
 
   if (!result) return null;
   const checks = result.checks.filter((c) => c.category === 'content');
   const page = result.page;
   const content = result.insight.content;
   const metrics = content.metrics;
-  const canUseAi = settings.ai.enabled && Boolean(settings.ai.apiKey);
-
-  async function refineIntent() {
-    setAiLoading(true);
-    setAiError(null);
-    try {
-      const access = await ensureServiceAccess('openrouter');
-      if (!access.ok) {
-        setAiError(access.error);
-        return;
-      }
-      const context = buildPageContext(result!, {
-        limit: settings.aiContextLimit,
-        includePageText: true,
-      });
-      const res = await runAiRequest(
-        settings.ai,
-        { task: 'analyze-intent', payload: context.fields, meta: { truncated: context.truncated, approxInputTokens: context.approxTokens } },
-        settings.aiContextLimit,
-      );
-      setAiResult(res);
-    } catch (e) {
-      setAiError(e instanceof AiError ? e.message : 'خطا در ارتباط با AI');
-    } finally {
-      setAiLoading(false);
-    }
-  }
 
   return (
     <div className="wl-rise space-y-4">
@@ -82,28 +43,6 @@ export function ContentTab() {
           {content.intent.evidence.map((e) => <li key={e}>• {e}</li>)}
         </ul>
         <p className="mt-2 text-[11px] leading-6 text-muted">{content.intent.limitations[0]}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button variant="secondary" className="text-xs" disabled={!canUseAi || aiLoading} onClick={() => void refineIntent()}>
-            {aiLoading ? 'در حال تحلیل...' : 'بازبینی Intent با AI'}
-          </Button>
-          {!canUseAi && <span className="self-center text-[11px] text-muted">برای این قابلیت، AI را در تنظیمات فعال کنید.</span>}
-        </div>
-        {aiError && <p className="mt-2 text-xs text-red-600" role="alert">{aiError}</p>}
-        {aiResult?.truncated && (
-          <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
-            متن صفحه به‌دلیل محدودیت Context بریده شد؛ این بازبینی بخشی از محتوا را پوشش نمی‌دهد.
-          </p>
-        )}
-        {aiResult?.validationError && (
-          <p className="mt-2 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800 dark:bg-amber-900/20 dark:text-amber-300" role="status">
-            {aiResult.validationError}
-          </p>
-        )}
-        {aiResult && (
-          <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs leading-6 dark:bg-slate-800/50" dir="auto">
-            {aiResult.structured ? JSON.stringify(aiResult.structured, null, 2) : aiResult.content}
-          </pre>
-        )}
       </Card>
 
       <Card>

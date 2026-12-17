@@ -5,7 +5,7 @@ describe('toUserError', () => {
   it('turns a raw access failure into a plain message', () => {
     const message = toUserError('Cannot access contents of the page. Extension manifest must request permission.');
     expect(message).not.toMatch(/manifest/i);
-    expect(message).toMatch(/دسترسی/);
+    expect(message).toMatch(/آیکون|تحلیل|صفحه/);
   });
 
   it('explains unsupported pages with a short next step', () => {
