@@ -137,7 +137,16 @@ main,
 .top-links a:hover,
 .top-links a:focus-visible {
   color: var(--ink);
-  outline: none;
+}
+
+.top-links a:focus-visible,
+.brand-mark:focus-visible,
+.site-footer a:focus-visible,
+.maker-links a:focus-visible,
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
 }
 
 .nav-github {
@@ -180,10 +189,10 @@ main,
 
 .hero h1 {
   margin: 0 0 0.9rem;
-  max-width: 16ch;
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  max-width: 22ch;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.7;
+  line-height: 1.65;
   color: #e7edf0;
 }
 
@@ -223,7 +232,6 @@ main,
 .btn-primary:focus-visible {
   background: #efc684;
   transform: translateY(-2px);
-  outline: none;
 }
 
 .btn-ghost {
@@ -236,7 +244,6 @@ main,
 .btn-ghost:focus-visible {
   border-color: var(--teal);
   color: var(--teal);
-  outline: none;
 }
 
 .meta-line {
@@ -364,6 +371,13 @@ main,
 .notes li:nth-child(2) { border-inline-start-color: var(--brass); }
 .notes li:nth-child(3) { border-inline-start-color: var(--danger); }
 
+#top,
+#install,
+#features,
+#maker {
+  scroll-margin-top: 5.4rem;
+}
+
 .install,
 .features,
 .maker {
@@ -475,7 +489,6 @@ code {
   border-color: var(--brass);
   transform: translateY(-3px);
   background: rgba(224, 179, 106, 0.06);
-  outline: none;
 }
 
 .maker-links strong {
@@ -516,7 +529,6 @@ code {
 .site-footer a:hover,
 .site-footer a:focus-visible {
   color: var(--ink);
-  outline: none;
 }
 
 @keyframes rise {
@@ -547,7 +559,44 @@ code {
   }
 
   .lens-rim {
-    width: min(100%, 340px);
+    width: min(100%, 360px);
+  }
+
+  .panel {
+    width: 74%;
+    padding: 0.72rem 0.72rem 0.78rem;
+  }
+
+  .panel header {
+    margin-bottom: 0.4rem;
+    font-size: 0.72rem;
+  }
+
+  .score {
+    font-size: 2.35rem;
+  }
+
+  .score-label {
+    margin: 0.12rem 0 0.5rem;
+    font-size: 0.78rem;
+  }
+
+  .meters {
+    gap: 0.28rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .meters li {
+    font-size: 0.7rem;
+  }
+
+  .notes {
+    gap: 0.22rem;
+  }
+
+  .notes li {
+    padding: 0.28rem 0.45rem;
+    font-size: 0.7rem;
   }
 
   .hero h1,
