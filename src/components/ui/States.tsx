@@ -26,6 +26,15 @@ export function EmptyState({ title, description, action }: { title: string; desc
   );
 }
 
+export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' | 'error' }) {
+  const tones = {
+    info: 'border-line text-muted',
+    warn: 'border-amber-200 text-amber-800 dark:border-amber-900/50 dark:text-amber-300',
+    error: 'border-red-200 text-red-700 dark:border-red-900/40 dark:text-red-300',
+  };
+  return <p role={tone === 'error' ? 'alert' : 'status'} className={`rounded-2xl border px-3 py-2 text-sm ${tones[tone]}`}>{children}</p>;
+}
+
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="wl-rise flex flex-col items-center justify-center gap-3 py-14 text-center" role="alert">

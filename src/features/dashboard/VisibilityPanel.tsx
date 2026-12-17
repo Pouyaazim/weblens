@@ -7,6 +7,7 @@ import { parseCitationExperiment, summarizeCitations, type CitationExperiment } 
 import type { AnalysisResult } from '@/types/analysis';
 import { CitationQuerySet } from './CitationQuerySet';
 import { attachSearchEvidence } from '@/engines/v2/search-evidence';
+import { ensureServiceAccess } from '@/services/permissions';
 
 export function VisibilityPanel({ report, onUpdate }: {
   report: AnalysisResult;
@@ -39,6 +40,18 @@ export function VisibilityPanel({ report, onUpdate }: {
     setError('');
     setConnection('');
     try {
+      const access = await ensureServiceAccess(provider === 'bing' ? 'bing' : 'searchConsole');
+      if (!access.ok) {
+        setError(access.error);
+        return;
+      }
+      if (oauth) {
+        const oauthAccess = await ensureServiceAccess('googleAuth');
+        if (!oauthAccess.ok) {
+          setError(oauthAccess.error);
+          return;
+        }
+      }
       const selection = { provider, dimension, page: report.url, property: property.current?.value.trim() ?? '',
         start: start.current?.value ?? '', end: end.current?.value ?? '', inspect };
       const request = (credential: string) => loadSearchVisibility({ ...selection, credential });

@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { fieldVitalBand, requestCrux, requestPageSpeed, type PerformanceDevice, type PerformanceReport } from '@/services/performance/pagespeed';
 import { formatDateFa } from '@/utils/format';
+import { ensureServiceAccess } from '@/services/permissions';
 
 export function PerformancePanel({ url, reports, onResult }: {
   url: string;
@@ -21,6 +22,11 @@ export function PerformancePanel({ url, reports, onResult }: {
     setPending(true);
     setError('');
     try {
+      const access = await ensureServiceAccess(crux ? 'crux' : 'pagespeed');
+      if (!access.ok) {
+        setError(access.error);
+        return;
+      }
       const key = keyInput.current?.value.trim() ?? '';
       await onResult(crux ? await requestCrux(url, strategy, key) : await requestPageSpeed(url, strategy, key));
     } catch (cause) {

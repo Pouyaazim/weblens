@@ -8,7 +8,7 @@ import { EvidenceReport } from './EvidenceReport';
 import type { ReadinessWeights } from '@/engines/v2/scoring';
 import { INTENT_FA } from '@/engines/content/intelligence';
 
-export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: ReadinessWeights) => Promise<void> }) {
+export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeights?: (weights: ReadinessWeights) => Promise<void>; showDetails?: boolean }) {
   const { result } = useAnalysisStore();
   if (!result) return null;
   const { scores, summary, recommendations, actionPlan, coverage, insight, limitations } = result;
@@ -18,45 +18,55 @@ export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: Readi
 
   return (
     <div className="wl-rise space-y-4">
-      {result.evidenceReport && <EvidenceReport key={result.id} report={result.evidenceReport} onSaveWeights={onSaveWeights}
-        weights={result.readinessProfile?.criteriaVersion === result.evidenceReport.criteriaVersion ? result.readinessProfile?.weights : undefined} />}
-      <Card className="overflow-hidden">
-        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <ScoreGauge score={scores.overall} label="امتیاز کلی" size={148} />
-          <div className="w-full flex-1 space-y-3 pt-1">
-            <ScoreBar score={scores.technicalSeo} label="سئوی فنی" />
-            <ScoreBar score={scores.contentQuality} label="کیفیت محتوا" />
-            <ScoreBar score={scores.geoReadiness} label="آمادگی GEO" />
-            <ScoreBar score={scores.metadata} label="متادیتا" />
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          <Chip>Intent: {INTENT_FA[insight.content.intent.primary]}</Chip>
-          <Chip>GEO: {insight.geo.readiness}/100</Chip>
-          <Chip>{insight.content.entities.length} موجودیت</Chip>
-          <Chip>{coverage.measured} بررسی قطعی · {coverage.inferential} استنباطی</Chip>
-          <Chip>{limitations.length} محدودیت ثبت‌شده</Chip>
-        </div>
-        <p className="mt-3 text-center text-xs leading-6 text-muted">
-          {formatDateFa(result.analyzedAt)} · امتیازها معیار داخلی وب‌لنز هستند، نه رتبه رسمی گوگل
-        </p>
-      </Card>
+      <div className="lens-score-grid">
+        <div className="lens-score-summary"><span>سئوی فنی</span><strong>{scores.technicalSeo}</strong></div>
+        <div className="lens-score-summary"><span>سئوی محتوا</span><strong>{scores.contentQuality}</strong></div>
+        <div className="lens-score-summary"><span>GEO</span><strong>{scores.geoReadiness}</strong></div>
+      </div>
+      <p className="text-center text-xs leading-6 text-muted">
+        {formatDateFa(result.analyzedAt)} · امتیازها معیار داخلی وب‌لنز هستند، نه رتبه رسمی گوگل
+      </p>
 
-      <div className="grid grid-cols-2 gap-2">
+      {showDetails && (
+        <>
+          {result.evidenceReport && <EvidenceReport key={result.id} report={result.evidenceReport} onSaveWeights={onSaveWeights}
+            weights={result.readinessProfile?.criteriaVersion === result.evidenceReport.criteriaVersion ? result.readinessProfile?.weights : undefined} />}
+          <Card className="overflow-hidden">
+            <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <ScoreGauge score={scores.overall} label="امتیاز کلی" size={148} />
+              <div className="w-full flex-1 space-y-3 pt-1">
+                <ScoreBar score={scores.technicalSeo} label="سئوی فنی" />
+                <ScoreBar score={scores.contentQuality} label="کیفیت محتوا" />
+                <ScoreBar score={scores.geoReadiness} label="آمادگی GEO" />
+                <ScoreBar score={scores.metadata} label="متادیتا" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              <Chip>Intent: {INTENT_FA[insight.content.intent.primary]}</Chip>
+              <Chip>GEO: {insight.geo.readiness}/100</Chip>
+              <Chip>{insight.content.entities.length} موجودیت</Chip>
+              <Chip>{coverage.measured} بررسی قطعی · {coverage.inferential} استنباطی</Chip>
+              <Chip>{limitations.length} محدودیت ثبت‌شده</Chip>
+            </div>
+          </Card>
+        </>
+      )}
+
+      {showDetails && <div className="grid grid-cols-2 gap-2">
         <Stat tone="bad" value={summary.failed} label="مشکل" />
         <Stat tone="warn" value={summary.warnings} label="نیازمند بررسی" />
         <Stat tone="good" value={summary.passed} label="موفق" />
         <Stat tone="neutral" value={summary.notApplicable} label="غیرقابل ارزیابی" />
-      </div>
+      </div>}
 
-      <div className="flex flex-wrap gap-2 px-0.5">
+      {showDetails && <div className="flex flex-wrap gap-2 px-0.5">
         {severities.map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5 text-xs text-muted">
             <SeverityBadge severity={s} />
             {formatNumberFa(summary[s])}
           </span>
         ))}
-      </div>
+      </div>}
 
       {immediate && immediate.items.length > 0 && (
         <Card className="border-red-200/80 dark:border-red-900/50">
@@ -97,7 +107,7 @@ export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: Readi
         )}
       </Card>
 
-      <Card>
+      {showDetails && <Card>
         <h3 className="mb-3 text-base font-extrabold tracking-tight">شناسنامه صفحه</h3>
         <dl className="space-y-2.5 text-sm">
           <Row label="آدرس" value={result.url} mono />
@@ -109,9 +119,9 @@ export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: Readi
           <Row label="داده ساختاریافته" value={insight.structuredData.types.join('، ') || 'ندارد'} />
           <Row label="Canonical" value={insight.metadata.canonical.selfReferencing === null ? 'نامشخص' : insight.metadata.canonical.selfReferencing ? 'خودارجاع' : 'غیرخودارجاع'} />
         </dl>
-      </Card>
+      </Card>}
 
-      <Card>
+      {showDetails && <Card>
         <h3 className="mb-2 text-base font-extrabold tracking-tight">اطمینان تحلیل</h3>
         <div className="flex flex-wrap gap-2">
           <ConfidenceBadge confidence="high" />
@@ -124,7 +134,7 @@ export function OverviewTab({ onSaveWeights }: { onSaveWeights?: (weights: Readi
         <p className="mt-2 text-xs leading-6 text-muted">
           موارد قطعی از داده اندازه‌گیری‌شدهٔ صفحه می‌آیند؛ موارد استنباطی با confidence پایین‌تر نمایش داده می‌شوند.
         </p>
-      </Card>
+      </Card>}
     </div>
   );
 }

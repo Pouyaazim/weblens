@@ -7,6 +7,9 @@ import { clearReports } from '@/services/storage/reports';
 import type { AiModelInfo, ConnectionStatus, ConnectionTestResult } from '@/types/ai';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/States';
+import { ensureServiceAccess } from '@/services/permissions';
+import { toUserError } from '@/utils/user-errors';
 
 const STATUS_LABEL: Record<ConnectionStatus, { text: string; tone: string }> = {
   connected: { text: 'Connected — متصل', tone: 'text-green-700 dark:text-green-400' },
@@ -37,6 +40,8 @@ export function SettingsTab() {
   const [models, setModels] = useState<AiModelInfo[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [cleared, setCleared] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const hasKey = Boolean(settings.ai.apiKey);
   const availability = useMemo(() => isModelAvailable(models, settings.ai.model), [models, settings.ai.model]);
@@ -62,6 +67,21 @@ export function SettingsTab() {
     setTesting(true);
     setTestResult(null);
     try {
+      const access = await ensureServiceAccess('openrouter');
+      if (!access.ok) {
+        setTestResult({
+          status: 'network-error',
+          ok: false,
+          message: access.error,
+          requestedModel: settings.ai.model,
+          resolvedModel: null,
+          latencyMs: 0,
+          httpStatus: null,
+          retryAfterMs: null,
+          testedAt: new Date().toISOString(),
+        });
+        return;
+      }
       const res = await runConnectionTest(settings.ai.apiKey, settings.ai.model);
       setTestResult(res);
     } finally {
@@ -73,21 +93,25 @@ export function SettingsTab() {
     setLoadingModels(true);
     setModelError(null);
     try {
+      const access = await ensureServiceAccess('openrouter');
+      if (!access.ok) {
+        setModelError(access.error);
+        return;
+      }
       const list = await fetchModels(settings.ai.apiKey || undefined);
       setModels(list);
     } catch (e) {
-      setModelError(e instanceof Error ? e.message : 'دریافت مدل‌ها ناموفق بود. می‌توانید شناسه مدل را دستی وارد کنید.');
+      setModelError(toUserError(e instanceof Error ? e.message : 'دریافت مدل‌ها ناموفق بود. می‌توانید شناسه مدل را دستی وارد کنید.'));
     } finally {
       setLoadingModels(false);
     }
   }
 
   async function handleClearData() {
-    if (window.confirm('همه داده‌های محلی WebLens (تنظیمات و گزارش‌ها) حذف شوند؟')) {
-      await clearAllLocalData();
-      await clearReports();
-      alert('همه داده‌های محلی حذف شدند.');
-    }
+    await clearAllLocalData();
+    await clearReports();
+    setConfirmClear(false);
+    setCleared(true);
   }
 
   return (
@@ -279,7 +303,15 @@ export function SettingsTab() {
           WebLens هیچ داده‌ای را به سرور خودش ارسال نمی‌کند. فقط وقتی خودتان درخواست AI می‌دهید، بخشی از یافته‌های تحلیل
           به OpenRouter فرستاده می‌شود. گزارش‌ها و تنظیمات روی دستگاه شما باقی می‌مانند.
         </p>
-        <Button variant="danger" onClick={() => void handleClearData()}>حذف کامل داده‌های محلی</Button>
+        {cleared && <Notice>همه داده‌های محلی حذف شدند.</Notice>}
+        {!confirmClear ? (
+          <Button variant="danger" onClick={() => { setCleared(false); setConfirmClear(true); }}>حذف کامل داده‌های محلی</Button>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger" onClick={() => void handleClearData()}>تأیید حذف</Button>
+            <Button variant="secondary" onClick={() => setConfirmClear(false)}>انصراف</Button>
+          </div>
+        )}
       </Card>
     </div>
   );

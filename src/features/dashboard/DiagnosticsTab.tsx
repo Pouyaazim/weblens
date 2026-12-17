@@ -3,6 +3,13 @@ import { browser } from 'wxt/browser';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { diagnosticDefault, diagnosticServices, runDiagnostic, type DiagnosticResult, type DiagnosticService } from '@/services/visibility/diagnostics';
+import { ensureServiceAccess } from '@/services/permissions';
+import type { ServiceOrigin } from '@/constants/permissions';
+
+const serviceOrigins: Record<DiagnosticService, ServiceOrigin> = {
+  google: 'searchConsole', 'google-inspection': 'searchConsole', bing: 'bing',
+  crux: 'crux', openai: 'openai', openrouter: 'openrouter',
+};
 
 const labels: Record<DiagnosticService, string> = {
   google: 'Google Search Console', 'google-inspection': 'Google URL Inspection', bing: 'Bing Webmaster',
@@ -40,6 +47,11 @@ function ServiceDiagnostic({ service, page }: { service: DiagnosticService; page
     setBusy(true);
     const data = new FormData(event.currentTarget);
     try {
+      const access = await ensureServiceAccess(serviceOrigins[service]);
+      if (!access.ok) {
+        setResult((current) => ({ ...current, outcome: 'unavailable' }));
+        return;
+      }
       const cached = (await browser.storage.local.get(storageKey).catch(() => ({})) as Record<string, unknown>)[storageKey];
       const lastSuccessfulAt = typeof cached === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(cached) ? cached : result.lastSuccessfulAt;
       const tested = await runDiagnostic(service, {

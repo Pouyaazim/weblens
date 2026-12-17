@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import type { AnalysisResult } from '@/types/analysis';
 import { validatePageVocabulary, type VocabularyReport } from '@/services/extraction/schema-vocabulary';
+import { ensureServiceAccess } from '@/services/permissions';
 
 export function SchemaPanel({ result, onSave }: { result: AnalysisResult; onSave: (report: VocabularyReport) => Promise<void> }) {
   const active = useRef(false);
@@ -13,6 +14,11 @@ export function SchemaPanel({ result, onSave }: { result: AnalysisResult; onSave
     active.current = true;
     setStatus('pending');
     try {
+      const access = await ensureServiceAccess('schemaVocabulary');
+      if (!access.ok) {
+        setStatus('failed');
+        return;
+      }
       await onSave(await validatePageVocabulary(result.page));
       setStatus('idle');
     } catch {

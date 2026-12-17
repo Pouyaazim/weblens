@@ -6,7 +6,8 @@ import { buildPageContext } from '@/services/ai/context';
 import { AiError, type AiTask, type AiResult } from '@/types/ai';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Spinner, EmptyState } from '@/components/ui/States';
+import { Spinner, EmptyState, Notice } from '@/components/ui/States';
+import { ensureServiceAccess } from '@/services/permissions';
 
 const TASKS: Array<{ id: AiTask; label: string; description: string }> = [
   { id: 'meta-title', label: 'تولید Meta Title', description: 'پیشنهاد چند عنوان مناسب برای صفحه' },
@@ -42,6 +43,11 @@ export function AiTab() {
     setLoading(task);
     setError(null);
     try {
+      const access = await ensureServiceAccess('openrouter');
+      if (!access.ok) {
+        setError(access.error);
+        return;
+      }
       const context = buildPageContext(result!, {
         limit: settings.aiContextLimit,
         includePageText: true,
@@ -75,10 +81,7 @@ export function AiTab() {
     <div className="space-y-4">
       {!canUse && (
         <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
-          <p className="text-sm">
-            هوش مصنوعی فعال نیست. برای استفاده از دستیار هوشمند، در بخش «تنظیمات» کلید OpenRouter خود را وارد و AI را فعال کنید.
-            تحلیل‌های فنی، محتوا و GEO بدون AI به‌طور کامل کار می‌کنند.
-          </p>
+          <Notice tone="warn">دستیار هوشمند خاموش است. تحلیل صفحه بدون آن کامل کار می‌کند. کلید را در تنظیمات وارد کنید.</Notice>
         </Card>
       )}
 

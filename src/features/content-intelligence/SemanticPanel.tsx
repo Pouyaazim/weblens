@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { evaluatePageSemantics, type SemanticReport } from '@/services/ai/evidence-analysis';
 import type { AnalysisResult } from '@/types/analysis';
 import type { AiSettings } from '@/types/ai';
+import { ensureServiceAccess } from '@/services/permissions';
 
 const names = {
   topic: 'موضوع اصلی', intent: 'هدف احتمالی مخاطب', 'semantic-coverage': 'پوشش معنایی',
@@ -31,6 +32,11 @@ export function SemanticPanel({ result, settings, limit, onResult }: {
     setPending(true);
     setError('');
     try {
+      const access = await ensureServiceAccess('openrouter');
+      if (!access.ok) {
+        setError(access.error);
+        return;
+      }
       await onResult(await evaluatePageSemantics(result.page, settings, limit));
     } catch {
       setError('تحلیل معنایی ذخیره نشد. اتصال OpenRouter و وجود متن اصلی را بررسی کنید.');

@@ -90,7 +90,13 @@ body {
 .lens-main > * { max-inline-size: 74rem; margin-inline: auto; }
 .lens-main :is(input, select, textarea) { max-inline-size: 100%; border-color: var(--lens-rule); }
 .lens-shell :focus-visible { outline: 2px solid var(--lens-accent); outline-offset: 2px; }
+.lens-url { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .75rem; }
+.lens-url input { min-height: 2.5rem; border-radius: .6rem; padding: .45rem .7rem; }
+.lens-more { display: grid; gap: .35rem; }
 .lens-audit h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
+@media (max-width: 420px) {
+  .lens-url { grid-template-columns: 1fr; }
+}
 .lens-audit-form { display: grid; gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; font-size: .85rem; }
 .lens-audit-form > :first-child { grid-column: 1 / -1; }
 .lens-audit-form :is(input[type=url], input[type=password]) { min-height: 2.5rem; }

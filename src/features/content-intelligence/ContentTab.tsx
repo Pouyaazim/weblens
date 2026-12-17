@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip, ConfidenceBadge } from '@/components/shared/Badges';
 import { formatNumberFa } from '@/utils/format';
 import { INTENT_FA } from '@/engines/content/intelligence';
+import { ensureServiceAccess } from '@/services/permissions';
 
 function Metric({ value, label }: { value: string | number; label: string }) {
   return (
@@ -40,6 +41,11 @@ export function ContentTab() {
     setAiLoading(true);
     setAiError(null);
     try {
+      const access = await ensureServiceAccess('openrouter');
+      if (!access.ok) {
+        setAiError(access.error);
+        return;
+      }
       const context = buildPageContext(result!, {
         limit: settings.aiContextLimit,
         includePageText: true,
