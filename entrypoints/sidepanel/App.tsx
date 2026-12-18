@@ -94,7 +94,7 @@ export default function App() {
       const active = (await browser.runtime.sendMessage({ type: 'weblens:active-tab' })) as ActiveTabResponse;
       const activeUrl = active?.ok ? active.url : null;
       if (!activeUrl) {
-        setError('صفحهٔ وب باز را انتخاب کنید، روی آیکون وب‌لنز بزنید، بعد تحلیل را شروع کنید.');
+        setError('خواندن این صفحه ممکن نشد. روی آیکون وب‌لنز در همین زبانه بزنید، بعد دوباره تحلیل را شروع کنید.');
         return;
       }
       setPageUrl(activeUrl);
@@ -211,7 +211,7 @@ export default function App() {
             {status === 'idle' && (
               <EmptyState
                 title="صفحه را ببین"
-                description="روی آیکون وب‌لنز بزن، بعد شروع تحلیل را بزن."
+                description="روی آیکون وب‌لنز در همین زبانه بزن، بعد شروع تحلیل را بزن."
                 action={<Button onClick={() => void analyze()}>شروع تحلیل</Button>}
               />
             )}
