@@ -76,7 +76,7 @@
   --spoon: #a9c3dd;
   --bean: #6b3f22;
   --bean-line: #2f1c10;
-  --steam: rgba(255, 255, 255, 0.95);
+  --steam: rgba(43, 100, 147, 0.55);
   --xray: #10213d;
   --xray-text: rgba(234, 246, 255, 0.62);
   --xray-grid: rgba(169, 216, 245, 0.12);
@@ -851,6 +851,7 @@ code {
 }
 
 .is-xray .doc-img {
+  overflow: visible;
   background:
     linear-gradient(to top left, transparent calc(50% - 1px), rgba(240, 97, 109, 0.6) 50%, transparent calc(50% + 1px)),
     linear-gradient(to top right, transparent calc(50% - 1px), rgba(240, 97, 109, 0.6) 50%, transparent calc(50% + 1px));
