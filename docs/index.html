@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WebLens — وب‌لنز | دانلود افزونه کروم و فایرفاکس</title>
   <meta name="description" content="دانلود رایگان افزونه WebLens برای Chrome و Firefox. صفحه را برای SEO، محتوا و GEO ببین و بهترش کن." />
-  <meta name="theme-color" content="#070b10" />
+  <meta name="theme-color" content="#eef1f4" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <link rel="canonical" href="https://weblens.ir/" />
@@ -18,16 +18,15 @@
   <link rel="icon" href="assets/favicon-32.png?v=019" type="image/png" sizes="32x32" />
   <link rel="icon" href="assets/favicon-16.png?v=019" type="image/png" sizes="16x16" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=019" sizes="180x180" />
-  <link rel="manifest" href="site.webmanifest?v=019" />
+  <link rel="manifest" href="site.webmanifest?v=020" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=025" />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=031" />
+  <script src="lens.js?v=031" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">رفتن به محتوا</a>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="bloom" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand-mark" href="#top">
@@ -45,117 +44,72 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="wordmark">وب‌لنز</p>
-        <p class="latin-mark">WebLens</p>
         <h1>صفحه را همان‌طور که هست ببین، بعد بهترش کن.</h1>
-        <p class="lede">افزونهٔ رایگان کروم و فایرفاکس برای SEO، محتوا و GEO.</p>
-        <div class="cta-row">
-          <a class="btn-primary" href="downloads/weblens-chrome.zip?v=0.1.9" download="weblens-chrome.zip">دانلود برای Chrome</a>
-          <a class="btn-ghost" href="downloads/weblens-firefox.zip?v=0.1.9" download="weblens-firefox.zip">دانلود برای Firefox</a>
+        <div class="hero-side">
+          <p class="lede">افزونهٔ رایگان کروم و فایرفاکس که SEO، کیفیت محتوا و آمادگی GEO هر صفحه را با شواهد خود همان صفحه نشان می‌دهد.</p>
+          <div class="cta-row">
+            <a class="btn-primary" href="downloads/weblens-chrome.zip?v=0.1.9" download="weblens-chrome.zip">دانلود برای Chrome</a>
+            <a class="btn-ghost" href="downloads/weblens-firefox.zip?v=0.1.9" download="weblens-firefox.zip">دانلود برای Firefox</a>
+          </div>
+          <p class="meta-line">نسخهٔ ۰٫۱٫۹، متن‌باز و رایگان</p>
         </div>
-        <p class="meta-line">آخرین بسته: ۰٫۱٫۹ · Chrome و Firefox</p>
       </div>
 
-      <div class="hero-lens" aria-hidden="true">
-        <div class="lens-body">
-        <span class="lens-handle"></span>
-        <div class="lens-rim">
-          <div class="lens-glass">
-            <div class="lens-read">
-              <p class="live"><span class="pulse"></span>تحلیل زنده</p>
-              <div class="score-ring">
-                <p class="score">۸۴</p>
-                <p class="score-label">امتیاز کلی</p>
+      <figure class="specimen">
+        <div class="chrome-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">kafeketab.ir/coffee-guide</span>
+        </div>
+        <div class="viewport" aria-hidden="true">
+          <article class="doc">
+            <header class="doc-head" data-tag="head" data-note="توضیح متا ندارد" data-state="bad">
+              <span class="doc-brand">کافه‌کتاب</span>
+              <span class="doc-nav"><span>خانه</span><span>دم‌آوری</span><span>فروشگاه</span></span>
+            </header>
+            <h2 class="doc-title" data-tag="h1" data-note="۴۰ نویسه، مناسب" data-state="ok">راهنمای انتخاب قهوه برای دم‌آوری خانگی</h2>
+            <p class="doc-meta">۱۲ آذر ۱۴۰۵، ۶ دقیقه مطالعه</p>
+            <div class="doc-body">
+              <div class="doc-text">
+                <p data-tag="p" data-note="۱۴۲ کلمه" data-state="ok">دم‌آوری خوب از دانهٔ تازه شروع می‌شود. قهوه‌ای که کمتر از یک ماه از رُست آن گذشته، عطر بیشتری دارد و طعمش یکدست‌تر است.</p>
+                <h3 data-tag="h3" data-note="بعد از h1 هیچ h2 نیامده" data-state="warn">آسیاب مناسب</h3>
+                <p data-tag="p" data-note="«ي» عربی به‌جای «ی»" data-state="warn">اگر <span class="typo">مي‌خواهيد</span> طعم یکنواخت بگیرید، آسیاب تیغه‌ای را کنار بگذارید و درجهٔ آسیاب را با روش دم‌آوری هماهنگ کنید.</p>
               </div>
-              <ul class="meters">
-                <li style="--v:92"><b><i>۹۲</i></b><span>سئوی فنی</span></li>
-                <li style="--v:78"><b><i>۷۸</i></b><span>محتوا</span></li>
-                <li style="--v:86"><b><i>۸۶</i></b><span>GEO</span></li>
-              </ul>
-              <ol class="notes">
-                <li class="ok">عنوان درست</li>
-                <li class="warn">Alt خالی</li>
-                <li class="bad">Schema ناقص</li>
-              </ol>
+              <div class="doc-img" data-tag="img" data-note="متن جایگزین خالی است" data-state="bad"></div>
             </div>
-          </div>
+            <footer class="doc-foot" data-tag="schema" data-note="نویسندهٔ مقاله مشخص نیست" data-state="warn">
+              <span>مطالب مرتبط</span><span>فرنچ‌پرس در پنج قدم</span><span>نسبت آب به قهوه</span>
+            </footer>
+          </article>
+          <span class="lens"></span>
         </div>
-        </div>
-      </div>
+        <figcaption>لنز را روی صفحه ببر تا لایهٔ زیرین را ببینی؛ همان چیزی که وب‌لنز روی هر سایت نشانت می‌دهد.</figcaption>
+      </figure>
     </section>
 
     <section class="install" id="install" aria-labelledby="install-title">
       <header class="section-head">
-        <h2 id="install-title">نصب در چند قدم</h2>
-        <p>زیپ مرورگر خود را بگیر، Extract کن، و پوشهٔ <code>weblens</code> را بارگذاری کن.</p>
+        <h2 id="install-title">نصب در چهار قدم</h2>
+        <p>زیپ مرورگرت را بگیر، از حالت فشرده خارجش کن و پوشهٔ <code>weblens</code> را به مرورگر بده.</p>
       </header>
 
       <div class="install-grid">
-        <article class="install-card">
-          <h3>Chrome</h3>
+        <article class="install-col">
+          <h3>Chrome <a href="downloads/weblens-chrome.zip?v=0.1.9" download="weblens-chrome.zip">دانلود زیپ</a></h3>
           <ol class="steps">
-            <li>
-              <span>۱</span>
-              <div>
-                <h3>دانلود و Extract</h3>
-                <p>زیپ Chrome را باز کن تا پوشهٔ <code>weblens</code> ساخته شود.</p>
-              </div>
-            </li>
-            <li>
-              <span>۲</span>
-              <div>
-                <h3>صفحهٔ افزونه‌ها</h3>
-                <p>در نوار آدرس بنویس <code>chrome://extensions</code>.</p>
-              </div>
-            </li>
-            <li>
-              <span>۳</span>
-              <div>
-                <h3>حالت توسعه‌دهنده</h3>
-                <p>کلید Developer mode را روشن کن.</p>
-              </div>
-            </li>
-            <li>
-              <span>۴</span>
-              <div>
-                <h3>Load unpacked</h3>
-                <p>همان پوشهٔ <code>weblens</code> را انتخاب کن.</p>
-              </div>
-            </li>
+            <li><strong>زیپ را باز کن</strong><p>با Extract، پوشهٔ <code>weblens</code> ساخته می‌شود.</p></li>
+            <li><strong>صفحهٔ افزونه‌ها</strong><p>در نوار آدرس بنویس <code>chrome://extensions</code>.</p></li>
+            <li><strong>حالت توسعه‌دهنده</strong><p>کلید Developer mode را روشن کن.</p></li>
+            <li><strong>Load unpacked</strong><p>همان پوشهٔ <code>weblens</code> را انتخاب کن.</p></li>
           </ol>
         </article>
 
-        <article class="install-card">
-          <h3>Firefox</h3>
+        <article class="install-col">
+          <h3>Firefox <a href="downloads/weblens-firefox.zip?v=0.1.9" download="weblens-firefox.zip">دانلود زیپ</a></h3>
           <ol class="steps">
-            <li>
-              <span>۱</span>
-              <div>
-                <h3>دانلود و Extract</h3>
-                <p>زیپ Firefox را باز کن تا پوشهٔ <code>weblens</code> ساخته شود.</p>
-              </div>
-            </li>
-            <li>
-              <span>۲</span>
-              <div>
-                <h3>افزونه‌های موقت</h3>
-                <p>در نوار آدرس بنویس <code>about:debugging#/runtime/this-firefox</code>.</p>
-              </div>
-            </li>
-            <li>
-              <span>۳</span>
-              <div>
-                <h3>Load Temporary Add-on</h3>
-                <p>دکمهٔ Load Temporary Add-on را بزن.</p>
-              </div>
-            </li>
-            <li>
-              <span>۴</span>
-              <div>
-                <h3>انتخاب manifest</h3>
-                <p>داخل پوشهٔ <code>weblens</code> فایل <code>manifest.json</code> را انتخاب کن. پنل از نوار کناری باز می‌شود.</p>
-              </div>
-            </li>
+            <li><strong>زیپ را باز کن</strong><p>با Extract، پوشهٔ <code>weblens</code> ساخته می‌شود.</p></li>
+            <li><strong>افزونه‌های موقت</strong><p>در نوار آدرس بنویس <code>about:debugging#/runtime/this-firefox</code>.</p></li>
+            <li><strong>Load Temporary Add-on</strong><p>این دکمه را بزن.</p></li>
+            <li><strong>انتخاب manifest</strong><p>داخل پوشهٔ <code>weblens</code> فایل <code>manifest.json</code> را انتخاب کن. پنل از نوار کناری باز می‌شود.</p></li>
           </ol>
         </article>
       </div>
@@ -163,55 +117,58 @@
 
     <section class="features" id="features" aria-labelledby="features-title">
       <header class="section-head">
-        <h2 id="features-title">چه چیزی روی صفحه می‌بینی</h2>
-        <p>هر مورد با شواهد همان صفحه می‌آید، نه با حدس کلی.</p>
+        <h2 id="features-title">لنز روی چه چیزهایی می‌ایستد</h2>
+        <p>هر یافته با شاهدی از همان صفحه می‌آید، نه با حدس کلی.</p>
       </header>
-      <div class="feature-rows">
-        <article>
-          <h3>سئوی فنی</h3>
-          <p>عنوان، توضیح متا، هدینگ‌ها، تصاویر، لینک‌ها و داده‌های ساخت‌یافته.</p>
-        </article>
-        <article>
-          <h3>کیفیت محتوا</h3>
-          <p>ساختار متن، خوانایی، و نگارش فارسی مثل نیم‌فاصله و ی/ک.</p>
-        </article>
-        <article>
-          <h3>آمادگی GEO</h3>
-          <p>اینکه صفحه برای سیستم‌های جست‌وجوی مبتنی بر هوش مصنوعی چقدر قابل‌فهم است.</p>
-        </article>
-        <article>
-          <h3>خروجی گزارش</h3>
-          <p>Markdown، HTML، JSON یا PDF؛ کل گزارش یا فقط یک بخش مثل یافته‌ها و اقدام‌ها.</p>
-        </article>
-      </div>
+      <ul class="feature-list">
+        <li>
+          <div>
+            <h3>سئوی فنی</h3>
+            <p>عنوان، توضیح متا، ترتیب هدینگ‌ها، Alt تصاویر، لینک‌ها و داده‌های ساخت‌یافته.</p>
+          </div>
+          <span class="finding" data-state="bad"><code>img</code> سه تصویر بدون Alt</span>
+        </li>
+        <li>
+          <div>
+            <h3>کیفیت محتوا</h3>
+            <p>ساختار متن، خوانایی و نگارش فارسی؛ از نیم‌فاصله تا «ی» و «ک» عربی.</p>
+          </div>
+          <span class="finding" data-state="warn"><code>p</code> ۴ بار «ي» عربی</span>
+        </li>
+        <li>
+          <div>
+            <h3>آمادگی GEO</h3>
+            <p>اینکه موتورهای پاسخ‌گوی مبتنی بر هوش مصنوعی چقدر راحت صفحه را می‌فهمند و نقل می‌کنند.</p>
+          </div>
+          <span class="finding" data-state="warn"><code>schema</code> نویسندهٔ مقاله مشخص نیست</span>
+        </li>
+        <li>
+          <div>
+            <h3>خروجی گزارش</h3>
+            <p>Markdown، HTML، JSON یا PDF؛ کل گزارش یا فقط یک بخش مثل یافته‌ها و اقدام‌ها.</p>
+          </div>
+          <span class="finding" data-state="ok"><code>pdf</code> فقط بخش یافته‌ها</span>
+        </li>
+      </ul>
     </section>
 
     <section class="maker" id="maker" aria-labelledby="maker-title">
-      <header class="section-head">
-        <h2 id="maker-title">ساختهٔ پویا عظیم‌زاده</h2>
-        <p>وب‌لنز را برای وب فارسی ساخته؛ آزاد، رایگان، و قابل‌بررسی در گیت‌هاب.</p>
-      </header>
-      <div class="maker-links">
-        <a href="https://github.com/Pouyaazim" rel="noopener noreferrer" target="_blank">
-          <strong>GitHub</strong>
-          <span>@Pouyaazim</span>
-        </a>
-        <a href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">
-          <strong>LinkedIn</strong>
-          <span>پویا عظیم‌زاده</span>
-        </a>
-      </div>
+      <h2 id="maker-title">ساختهٔ پویا عظیم‌زاده</h2>
+      <p>وب‌لنز را برای وب فارسی ساخته‌ام؛ آزاد، رایگان و با کدی که در گیت‌هاب می‌شود بررسی‌اش کرد.</p>
+      <p class="maker-links">
+        <a href="https://github.com/Pouyaazim" rel="noopener noreferrer" target="_blank">گیت‌هاب <span dir="ltr">@Pouyaazim</span></a>
+        <a href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">لینکدین</a>
+      </p>
     </section>
   </main>
 
   <footer class="site-footer">
     <p class="footer-brand">
       <img class="brand-logo" src="assets/logo.png?v=019" width="240" height="126" alt="" loading="lazy" decoding="async" />
-      <span>وب‌لنز · MIT · رایگان</span>
+      <span>وب‌لنز، متن‌باز با مجوز MIT</span>
     </p>
     <nav aria-label="پیوندهای پایین صفحه">
-      <a href="https://github.com/Pouyaazim" rel="noopener noreferrer" target="_blank">گیت‌هاب</a>
-      <a href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">لینکدین</a>
+      <a href="https://github.com/Pouyaazim/weblens" rel="noopener noreferrer" target="_blank">کد منبع</a>
       <a href="https://github.com/Pouyaazim/weblens/blob/main/PRIVACY.md" rel="noopener noreferrer" target="_blank">حریم خصوصی</a>
       <a href="downloads/weblens-0.1.9-chrome.zip?v=0.1.9" download>Chrome ۰٫۱٫۹</a>
       <a href="downloads/weblens-0.1.9-firefox.zip?v=0.1.9" download>Firefox ۰٫۱٫۹</a>
