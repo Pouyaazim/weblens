@@ -50,7 +50,7 @@ export function SiteCrawlPanel({ url, result, onResult }: {
       <input className="min-w-0 rounded border p-1" ref={token} type="password" autoComplete="off" aria-label="توکن خزش چندصفحه‌ای" />
       <Button disabled={busy} onClick={() => void submit()}>{busy ? 'در حال خزش' : 'شروع خزش محدود'}</Button>
     </div>
-    {error && <p role="alert" className="text-red-600">{error}</p>}
+    {error && <p role="alert" className="text-bad">{error}</p>}
     {result && <div className="space-y-2 pt-3 text-xs">
       <p>{result.pages.length} URL تلاش‌شده · {stopLabels[result.stop]} · {result.pending} مقصد باقی‌مانده در صف</p>
       {result.sitemap && <p>{result.sitemap.checked.length} فایل Sitemap بررسی شد{result.sitemap.incomplete ? ' · پوشش ناقص' : ''}</p>}

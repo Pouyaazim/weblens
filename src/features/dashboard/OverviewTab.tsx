@@ -18,29 +18,29 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
 
   return (
     <div className="wl-rise space-y-4">
-      <Card className="overflow-hidden">
+      <Card className="lens-hero-card overflow-hidden">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-[var(--lens-teal)]">امتیاز کلی</p>
-            <p className="mt-1 text-5xl font-black leading-none tracking-tight text-[var(--lens-teal)]">{scores.overall}</p>
+            <p className="text-xs font-bold text-accent">امتیاز کلی</p>
+            <p className="mt-1 text-5xl font-black leading-none tracking-tight text-accent">{scores.overall}</p>
           </div>
-          <p className="text-xs leading-6 text-[var(--lens-muted)]">{formatDateFa(result.analyzedAt)}</p>
+          <p className="text-xs leading-6 text-muted">{formatDateFa(result.analyzedAt)}</p>
         </div>
         <ul className="lens-meter-list mt-5">
           <li>
             <span>سئوی فنی</span>
             <span className="lens-meter-track"><b className="lens-meter-fill" style={{ width: `${scores.technicalSeo}%` }} /></span>
-            <strong className="tabular-nums text-[var(--lens-ink)]">{scores.technicalSeo}</strong>
+            <strong className="tabular-nums text-ink">{scores.technicalSeo}</strong>
           </li>
           <li>
             <span>محتوا</span>
             <span className="lens-meter-track"><b className="lens-meter-fill" style={{ width: `${scores.contentQuality}%` }} /></span>
-            <strong className="tabular-nums text-[var(--lens-ink)]">{scores.contentQuality}</strong>
+            <strong className="tabular-nums text-ink">{scores.contentQuality}</strong>
           </li>
           <li>
             <span>GEO</span>
             <span className="lens-meter-track"><b className="lens-meter-fill" style={{ width: `${scores.geoReadiness}%` }} /></span>
-            <strong className="tabular-nums text-[var(--lens-ink)]">{scores.geoReadiness}</strong>
+            <strong className="tabular-nums text-ink">{scores.geoReadiness}</strong>
           </li>
         </ul>
       </Card>
@@ -53,11 +53,11 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
           </div>
           <ul className="space-y-1.5">
             {immediate.items.slice(0, 3).map((item) => (
-              <li key={item.id} className="flex items-start gap-2 rounded-xl bg-white/5 p-2.5">
+              <li key={item.id} className="flex items-start gap-2 rounded-xl bg-tint p-2.5">
                 <SeverityBadge severity={item.severity} />
                 <div className="min-w-0">
                   <div className="text-sm font-bold">{item.title}</div>
-                  <div className="text-xs leading-6 text-[var(--lens-muted)]">{item.action}</div>
+                  <div className="text-xs leading-6 text-muted">{item.action}</div>
                 </div>
               </li>
             ))}
@@ -68,15 +68,15 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
       <Card>
         <h3 className="mb-3 text-base font-extrabold tracking-tight">اولویت‌های اصلاح</h3>
         {topRecs.length === 0 ? (
-          <p className="text-sm leading-7 text-[var(--lens-muted)]">پیشنهاد فعالی نیست؛ وضعیت صفحه خوب به نظر می‌رسد.</p>
+          <p className="text-sm leading-7 text-muted">پیشنهاد فعالی نیست؛ وضعیت صفحه خوب به نظر می‌رسد.</p>
         ) : (
           <ul className="space-y-2">
             {topRecs.map((r) => (
-              <li key={r.id} className="flex items-start gap-3 rounded-xl bg-white/5 p-3">
+              <li key={r.id} className="flex items-start gap-3 rounded-xl bg-tint p-3">
                 <SeverityBadge severity={r.severity} />
                 <div className="min-w-0">
                   <div className="text-sm font-bold">{r.title}</div>
-                  <div className="mt-0.5 text-xs leading-6 text-[var(--lens-muted)]">{r.action}</div>
+                  <div className="mt-0.5 text-xs leading-6 text-muted">{r.action}</div>
                 </div>
               </li>
             ))}
@@ -88,7 +88,7 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
         <>
           {result.evidenceReport && <EvidenceReport key={result.id} report={result.evidenceReport} onSaveWeights={onSaveWeights}
             weights={result.readinessProfile?.criteriaVersion === result.evidenceReport.criteriaVersion ? result.readinessProfile?.weights : undefined} />}
-          <Card className="overflow-hidden">
+          <Card className="lens-hero-card overflow-hidden">
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start sm:justify-between">
               <ScoreGauge score={scores.overall} label="امتیاز کلی" size={148} />
               <div className="w-full flex-1 space-y-3 pt-1">
@@ -116,7 +116,7 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
 
           <div className="flex flex-wrap gap-2 px-0.5">
             {severities.map((s) => (
-              <span key={s} className="inline-flex items-center gap-1.5 text-xs text-[var(--lens-muted)]">
+              <span key={s} className="inline-flex items-center gap-1.5 text-xs text-muted">
                 <SeverityBadge severity={s} />
                 {formatNumberFa(summary[s])}
               </span>
@@ -141,13 +141,13 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
             <h3 className="mb-2 text-base font-extrabold tracking-tight">اطمینان تحلیل</h3>
             <div className="flex flex-wrap gap-2">
               <ConfidenceBadge confidence="high" />
-              <span className="text-xs text-[var(--lens-muted)]">{formatNumberFa(coverage.byConfidence.high)}</span>
+              <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.high)}</span>
               <ConfidenceBadge confidence="medium" />
-              <span className="text-xs text-[var(--lens-muted)]">{formatNumberFa(coverage.byConfidence.medium)}</span>
+              <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.medium)}</span>
               <ConfidenceBadge confidence="low" />
-              <span className="text-xs text-[var(--lens-muted)]">{formatNumberFa(coverage.byConfidence.low)}</span>
+              <span className="text-xs text-muted">{formatNumberFa(coverage.byConfidence.low)}</span>
             </div>
-            <p className="mt-2 text-xs leading-6 text-[var(--lens-muted)]">
+            <p className="mt-2 text-xs leading-6 text-muted">
               موارد قطعی از داده اندازه‌گیری‌شدهٔ صفحه می‌آیند؛ موارد استنباطی با confidence پایین‌تر نمایش داده می‌شوند.
             </p>
           </Card>
@@ -159,13 +159,13 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
 
 function Stat({ value, label, tone }: { value: number; label: string; tone: 'bad' | 'warn' | 'good' | 'neutral' }) {
   const tones = {
-    bad: 'border-[rgba(232,160,144,0.35)] text-[var(--lens-danger)]',
-    warn: 'border-[rgba(224,179,106,0.35)] text-[var(--lens-brass)]',
-    good: 'border-[rgba(74,168,255,0.3)] text-[var(--lens-teal)]',
-    neutral: 'border-[var(--lens-line)] text-[var(--lens-muted)]',
+    bad: 'border-bad/30 text-bad',
+    warn: 'border-warn/30 text-warn',
+    good: 'border-ok/30 text-ok',
+    neutral: 'border-line text-muted',
   };
   return (
-    <div className={`rounded-2xl border bg-white/[0.03] px-3 py-3 text-center ${tones[tone]}`}>
+    <div className={`rounded-2xl border bg-surface px-3 py-3 text-center ${tones[tone]}`}>
       <div className="text-2xl font-black tabular-nums">{formatNumberFa(value)}</div>
       <div className="mt-0.5 text-[11px] font-medium opacity-80">{label}</div>
     </div>
@@ -174,8 +174,8 @@ function Stat({ value, label, tone }: { value: number; label: string; tone: 'bad
 
 function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-[var(--lens-line)] pb-2 last:border-0 last:pb-0">
-      <dt className="shrink-0 text-[var(--lens-muted)]">{label}</dt>
+    <div className="flex items-start justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
+      <dt className="shrink-0 text-muted">{label}</dt>
       <dd className={`min-w-0 max-w-[68%] truncate font-medium ${mono ? 'mono ltr text-left' : ''}`}>{value}</dd>
     </div>
   );

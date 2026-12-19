@@ -93,7 +93,7 @@ export function VisibilityPanel({ report, onUpdate }: {
           <Button disabled={pending} variant="secondary" onClick={() => void readSearch(true)}>ورود با Google و دریافت داده</Button>}
       </div>
       {connection && <p role="status" className="mt-2 text-xs">{connection}</p>}
-      {error && <p className="mt-2 text-sm text-red-600" role="alert">{error}</p>}
+      {error && <p className="mt-2 text-sm text-bad" role="alert">{error}</p>}
       {!report.searchVisibility?.length && <p className="mt-2 text-xs">هنوز دادهٔ واقعی دریافت نشده است.</p>}
       {report.searchVisibility?.map((data) => <details className="mt-3" key={`${data.provider}-${data.dimension}`}>
         <summary>{data.provider} · {data.dimension} · {data.rows.length} ردیف</summary>
@@ -114,7 +114,7 @@ export function VisibilityPanel({ report, onUpdate }: {
         <textarea ref={runs} dir="ltr" rows={5} maxLength={500000} className="w-full rounded border p-1" />
       </label>
       <Button variant="secondary" onClick={() => void readExperiment()}>ثبت آزمایش</Button>
-      {citationError && <p className="mt-2 text-sm text-red-600" role="alert">{citationError}</p>}
+      {citationError && <p className="mt-2 text-sm text-bad" role="alert">{citationError}</p>}
       {report.citationExperiment && summarizeCitations(report.citationExperiment, report.url).map((group, index) =>
         <p className="mt-2 break-words text-xs" key={index}>{group.query} · {group.platform}/{group.model} · {group.language}/{group.region} · استناد {group.citations} از {group.runs} · ذکر برند {group.mentions} از {group.runs}</p>)}
       <CitationQuerySet brand={() => brand.current?.value.trim() || report.citationExperiment?.brand || ''}

@@ -58,7 +58,7 @@ export function AiTab() {
   return (
     <div className="space-y-4">
       {!canUse && (
-        <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
+        <Card className="border-warn/30 bg-warn-soft">
           <Notice tone="warn">دستیار هوشمند خاموش است. تحلیل صفحه بدون آن کامل کار می‌کند. کلید را در تنظیمات وارد کنید.</Notice>
         </Card>
       )}
@@ -66,7 +66,7 @@ export function AiTab() {
       <Card>
         <h3 className="mb-2 font-bold">بهبود متن انتخاب‌شده</h3>
         <textarea
-          className="w-full rounded-lg border border-slate-300 bg-transparent p-2 text-sm dark:border-slate-600"
+          className="w-full rounded-lg border border-line-strong bg-transparent p-2 text-sm"
           rows={3}
           value={customText}
           onChange={(e) => setCustomText(e.target.value)}
@@ -81,7 +81,7 @@ export function AiTab() {
         {TASKS.map((t) => (
           <Card key={t.id}>
             <h4 className="font-medium">{t.label}</h4>
-            <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t.description}</p>
+            <p className="mb-2 text-xs text-muted">{t.description}</p>
             <Button variant="secondary" className="text-xs" disabled={!canUse || loading !== null} onClick={() => void runTask(t.id)}>
               {loading === t.id ? 'در حال پردازش...' : 'اجرا'}
             </Button>
@@ -98,30 +98,30 @@ export function AiTab() {
         </div>
       )}
       {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300" role="alert">{error}</div>
+        <div className="rounded-lg bg-bad-soft p-3 text-sm text-bad" role="alert">{error}</div>
       )}
 
       {(Object.values(results) as AiResult[]).map((r) => (
         <Card key={`${r.task}-${r.createdAt}`}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
             <h4 className="font-bold">{TASKS.find((t) => t.id === r.task)?.label ?? r.task}</h4>
-            <span className="mono ltr text-[11px] text-slate-400">
+            <span className="mono ltr text-[11px] text-muted">
               {r.model}
               {r.model !== r.requestedModel ? ` (جایگزین ${r.requestedModel})` : ''} · {r.latencyMs}ms
               {r.cached ? ' · cache' : ''} · ~{r.approxInputTokens} tok
             </span>
           </div>
           {r.truncated && (
-            <p className="mb-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+            <p className="mb-2 rounded-lg bg-warn-soft p-2 text-xs text-warn">
               متن صفحه به‌دلیل محدودیت Context بریده شد؛ این تحلیل بخشی از محتوا را پوشش نمی‌دهد. برای پوشش کامل، «حداکثر طول متن ارسالی به AI» را افزایش دهید.
             </p>
           )}
           {r.validationError && (
-            <p className="mb-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300" role="status">
+            <p className="mb-2 rounded-lg bg-warn-soft p-2 text-xs text-warn" role="status">
               {r.validationError}
             </p>
           )}
-          <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-700/40" dir="auto">
+          <pre className="whitespace-pre-wrap rounded-lg bg-tint p-3 text-sm" dir="auto">
             {r.structured ? JSON.stringify(r.structured, null, 2) : r.content}
           </pre>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -129,14 +129,14 @@ export function AiTab() {
               کپی نتیجه
             </Button>
             <Button variant="ghost" className="text-xs" onClick={() => retry(r.task)}>تلاش دوباره</Button>
-            <Button variant="ghost" className="text-xs text-green-600" onClick={() => setDecisions((d) => ({ ...d, [r.task]: 'approved' }))}>
+            <Button variant="ghost" className="text-xs text-ok" onClick={() => setDecisions((d) => ({ ...d, [r.task]: 'approved' }))}>
               {decisions[r.task] === 'approved' ? '✓ تأیید شد' : 'تأیید پیشنهاد'}
             </Button>
-            <Button variant="ghost" className="text-xs text-red-600" onClick={() => setDecisions((d) => ({ ...d, [r.task]: 'rejected' }))}>
+            <Button variant="ghost" className="text-xs text-bad" onClick={() => setDecisions((d) => ({ ...d, [r.task]: 'rejected' }))}>
               {decisions[r.task] === 'rejected' ? '✗ رد شد' : 'رد پیشنهاد'}
             </Button>
           </div>
-          <p className="mt-1 text-xs text-slate-400">پیشنهادهای AI بدون تأیید شما روی وب‌سایت اعمال نمی‌شوند و به‌تنهایی یافتهٔ قطعی نیستند.</p>
+          <p className="mt-1 text-xs text-muted">پیشنهادهای AI بدون تأیید شما روی وب‌سایت اعمال نمی‌شوند و به‌تنهایی یافتهٔ قطعی نیستند.</p>
         </Card>
       ))}
     </div>

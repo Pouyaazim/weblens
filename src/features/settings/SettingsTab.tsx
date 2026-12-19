@@ -25,7 +25,7 @@ export function SettingsTab() {
         <label className="block text-sm">
           تم رابط
           <select
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent p-2 dark:border-slate-600"
+            className="mt-1 w-full rounded-lg border border-line-strong bg-transparent p-2"
             value={settings.theme}
             onChange={(e) => void update({ theme: e.target.value as 'light' | 'dark' | 'system' })}
           >
@@ -47,7 +47,7 @@ export function SettingsTab() {
 
       <Card>
         <h3 className="mb-3 font-bold">حریم خصوصی و داده‌ها</h3>
-        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mb-3 text-xs text-muted">
           WebLens هیچ داده‌ای را به سرور خودش ارسال نمی‌کند. تحلیل روی دستگاه شما انجام می‌شود و گزارش‌ها محلی می‌مانند.
         </p>
         {cleared && <Notice>همه داده‌های محلی حذف شدند.</Notice>}

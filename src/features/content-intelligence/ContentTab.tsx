@@ -8,7 +8,7 @@ import { INTENT_FA } from '@/engines/content/intelligence';
 
 function Metric({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="rounded-xl bg-paper/80 p-2.5 text-center dark:bg-slate-800/50">
+    <div className="rounded-xl bg-tint p-2.5 text-center">
       <div className="text-lg font-black tabular-nums">{value}</div>
       <div className="mt-0.5 text-[11px] text-muted">{label}</div>
     </div>
@@ -39,7 +39,7 @@ export function ContentTab() {
           </div>
           <ConfidenceBadge confidence={content.intent.confidence} />
         </div>
-        <ul className="mt-2 space-y-1 rounded-xl bg-paper/70 p-2.5 text-xs leading-6 dark:bg-slate-800/40">
+        <ul className="mt-2 space-y-1 rounded-xl bg-tint p-2.5 text-xs leading-6">
           {content.intent.evidence.map((e) => <li key={e}>• {e}</li>)}
         </ul>
         <p className="mt-2 text-[11px] leading-6 text-muted">{content.intent.limitations[0]}</p>
@@ -73,7 +73,7 @@ export function ContentTab() {
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {content.entities.map((e) => (
-              <span key={`${e.name}-${e.source}`} className="rounded-xl bg-paper/80 px-2.5 py-1 text-xs dark:bg-slate-800/50">
+              <span key={`${e.name}-${e.source}`} className="rounded-xl bg-tint px-2.5 py-1 text-xs">
                 <span className="font-bold">{e.name}</span>
                 <span className="text-muted"> · {e.kind} · {e.mentions} اشاره · {e.source === 'schema' ? 'Schema' : e.source === 'heading' ? 'هدینگ' : 'متن'}</span>
               </span>
@@ -86,7 +86,7 @@ export function ContentTab() {
         <div className="grid gap-2 sm:grid-cols-2">
           {content.strengths.length > 0 && (
             <Card>
-              <h3 className="mb-1 font-bold text-teal-deep dark:text-sea">نقاط قوت</h3>
+              <h3 className="mb-1 font-bold text-teal-deep">نقاط قوت</h3>
               <ul className="list-disc space-y-1 pr-4 text-xs leading-6">
                 {content.strengths.map((s) => <li key={s}>{s}</li>)}
               </ul>
@@ -94,7 +94,7 @@ export function ContentTab() {
           )}
           {content.gaps.length > 0 && (
             <Card>
-              <h3 className="mb-1 font-bold text-amber-700 dark:text-amber-300">شکاف‌های محتوایی</h3>
+              <h3 className="mb-1 font-bold text-warn">شکاف‌های محتوایی</h3>
               <ul className="list-disc space-y-1 pr-4 text-xs leading-6">
                 {content.gaps.map((g) => <li key={g}>{g}</li>)}
               </ul>

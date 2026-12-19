@@ -35,7 +35,7 @@ export function ProbePanel({ url, links, saved, onResult }: { url: string; links
       </Button>
     </div>
     {status === 'done' && <p className="text-xs">شواهد کاوش در نمای کلی ثبت شدند.</p>}
-    {status === 'error' && <p role="alert" className="text-xs text-red-600">کاوش انجام نشد. وضعیت سرویس محلی، توکن و دسترسی عمومی URL را بررسی کنید.</p>}
+    {status === 'error' && <p role="alert" className="text-xs text-bad">کاوش انجام نشد. وضعیت سرویس محلی، توکن و دسترسی عمومی URL را بررسی کنید.</p>}
     {saved && <div className="mt-3 space-y-1 text-xs">
       <p>نمونهٔ DOM · {saved.internal} داخلی و {saved.external} خارجی · {saved.requested} انتخاب‌شده · {saved.internal + saved.external - saved.requested} انتخاب‌نشده</p>
       {saved.checks.map((check) => <details key={check.url}>

@@ -47,7 +47,7 @@ export function SemanticPanel({ result, settings, limit, onResult }: {
         {pending ? 'در حال تحلیل' : 'تحلیل با مدل'}
       </Button>
       {(!settings.enabled || !settings.apiKey) && <p className="mt-1 text-xs">برای اجرا، مدل و کلید OpenRouter را در تنظیمات ثبت کنید.</p>}
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-bad">{error}</p>}
       {report && <div className="mt-3 space-y-2 text-sm">
         <p>{report.model} · {report.rubricVersion} · {report.evaluatedCharacters} نویسه{report.partialSnapshot ? ' از نمونهٔ محدود' : ''}</p>
         {report.findings.map((finding) => <details key={finding.criterion}>

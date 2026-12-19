@@ -10,18 +10,18 @@ const STATUS_FA: Record<CheckStatus, string> = {
 };
 
 const STATUS_COLORS: Record<CheckStatus, string> = {
-  pass: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
-  fail: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
-  warning: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
-  'not-applicable': 'bg-white/5 text-[var(--lens-muted)]',
+  pass: 'bg-ok-soft text-ok',
+  fail: 'bg-bad-soft text-bad',
+  warning: 'bg-warn-soft text-warn',
+  'not-applicable': 'bg-tint text-muted',
 };
 
 const SEVERITY_COLORS: Record<Severity, string> = {
-  critical: 'bg-[var(--lens-danger)] text-[#1c140b]',
-  high: 'bg-[rgba(232,160,144,0.16)] text-[var(--lens-danger)]',
-  medium: 'bg-[rgba(224,179,106,0.16)] text-[var(--lens-brass)]',
-  low: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
-  info: 'bg-white/5 text-[var(--lens-muted)]',
+  critical: 'bg-[var(--lens-gauge-bad)] text-white',
+  high: 'bg-bad-soft text-bad',
+  medium: 'bg-warn-soft text-warn',
+  low: 'bg-soft text-accent',
+  info: 'bg-tint text-muted',
 };
 
 export const CONFIDENCE_FA: Record<ConfidenceLevel, string> = {
@@ -31,9 +31,9 @@ export const CONFIDENCE_FA: Record<ConfidenceLevel, string> = {
 };
 
 const CONFIDENCE_COLORS: Record<ConfidenceLevel, string> = {
-  high: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
-  medium: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
-  low: 'bg-white/5 text-[var(--lens-muted)]',
+  high: 'bg-soft text-accent',
+  medium: 'bg-warn-soft text-warn',
+  low: 'bg-tint text-muted',
 };
 
 export const FINDING_TYPE_FA: Record<FindingType, string> = {
@@ -45,11 +45,11 @@ export const FINDING_TYPE_FA: Record<FindingType, string> = {
 };
 
 const FINDING_TYPE_COLORS: Record<FindingType, string> = {
-  verified: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
-  risk: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
-  opportunity: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
-  heuristic: 'bg-white/5 text-[var(--lens-muted)]',
-  informational: 'bg-white/5 text-[var(--lens-muted)]',
+  verified: 'bg-bad-soft text-bad',
+  risk: 'bg-warn-soft text-warn',
+  opportunity: 'bg-soft text-accent',
+  heuristic: 'bg-tint text-muted',
+  informational: 'bg-tint text-muted',
 };
 
 const ANALYSIS_KIND_FA: Record<AnalysisKind, string> = {
@@ -75,15 +75,15 @@ export function FindingTypeBadge({ type }: { type: FindingType }) {
 }
 
 export function AnalysisKindBadge({ kind }: { kind: AnalysisKind }) {
-  return <span className="inline-block rounded-lg bg-white/5 px-2 py-0.5 text-[11px] font-medium text-[var(--lens-muted)]">{ANALYSIS_KIND_FA[kind]}</span>;
+  return <span className="inline-block rounded-lg bg-tint px-2 py-0.5 text-[11px] font-medium text-muted">{ANALYSIS_KIND_FA[kind]}</span>;
 }
 
 export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
   const tones = {
-    neutral: 'bg-white/5 text-[var(--lens-muted)]',
-    good: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
-    warn: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
-    bad: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
+    neutral: 'bg-tint text-muted',
+    good: 'bg-ok-soft text-ok',
+    warn: 'bg-warn-soft text-warn',
+    bad: 'bg-bad-soft text-bad',
   };
   return <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-medium ${tones[tone]}`}>{children}</span>;
 }

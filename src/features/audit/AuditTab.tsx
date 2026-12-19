@@ -39,7 +39,7 @@ function Select({ value, onChange, options, label }: {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+        className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink"
       >
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -49,9 +49,9 @@ function Select({ value, onChange, options, label }: {
 
 function Detail({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="rounded-2xl border border-line/80 bg-white/90 dark:border-slate-700/80 dark:bg-slate-900/70">
+    <details open={open} className="rounded-2xl border border-line/80 bg-surface">
       <summary className="cursor-pointer list-none px-3.5 py-3 font-bold">{title}</summary>
-      <div className="space-y-2 border-t border-line/70 p-3.5 text-sm dark:border-slate-700/70">{children}</div>
+      <div className="space-y-2 border-t border-line/70 p-3.5 text-sm">{children}</div>
     </details>
   );
 }
@@ -60,7 +60,7 @@ function StatsLine({ items }: { items: Array<[string, string | number]> }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-xl bg-paper/80 p-2.5 dark:bg-slate-800/50">
+        <div key={label} className="rounded-xl bg-tint p-2.5">
           <div className="text-[11px] text-muted">{label}</div>
           <div className="truncate font-bold">{value}</div>
         </div>
@@ -104,10 +104,10 @@ export function AuditTab() {
           هر یافته با شواهد واقعی، محل دقیق، سطح اطمینان و ماهیت تحلیل (قطعی/استنباطی) نمایش داده می‌شود.
         </p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-          <div className="rounded-xl bg-paper/80 p-2 dark:bg-slate-800/50"><div className="text-xl font-black">{formatNumberFa(coverage.measured)}</div><div className="text-[11px] text-muted">بررسی قطعی</div></div>
-          <div className="rounded-xl bg-paper/80 p-2 dark:bg-slate-800/50"><div className="text-xl font-black">{formatNumberFa(coverage.inferential)}</div><div className="text-[11px] text-muted">استنباطی</div></div>
-          <div className="rounded-xl bg-paper/80 p-2 dark:bg-slate-800/50"><div className="text-xl font-black">{formatNumberFa(coverage.byFindingType.verified)}</div><div className="text-[11px] text-muted">اثبات‌شده</div></div>
-          <div className="rounded-xl bg-paper/80 p-2 dark:bg-slate-800/50"><div className="text-xl font-black">{formatNumberFa(issues.length)}</div><div className="text-[11px] text-muted">یافتهٔ قابل اقدام</div></div>
+          <div className="rounded-xl bg-tint p-2"><div className="text-xl font-black">{formatNumberFa(coverage.measured)}</div><div className="text-[11px] text-muted">بررسی قطعی</div></div>
+          <div className="rounded-xl bg-tint p-2"><div className="text-xl font-black">{formatNumberFa(coverage.inferential)}</div><div className="text-[11px] text-muted">استنباطی</div></div>
+          <div className="rounded-xl bg-tint p-2"><div className="text-xl font-black">{formatNumberFa(coverage.byFindingType.verified)}</div><div className="text-[11px] text-muted">اثبات‌شده</div></div>
+          <div className="rounded-xl bg-tint p-2"><div className="text-xl font-black">{formatNumberFa(issues.length)}</div><div className="text-[11px] text-muted">یافتهٔ قابل اقدام</div></div>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Chip tone="good">Intent: {INTENT_FA[insight.content.intent.primary]}</Chip>
@@ -133,7 +133,7 @@ export function AuditTab() {
                 <p className="mb-2 text-xs leading-6 text-muted">{group.description}</p>
                 <ol className="space-y-1.5">
                   {group.items.slice(0, 6).map((item) => (
-                    <li key={item.id} className="flex items-start gap-2 rounded-xl bg-paper/80 p-2.5 dark:bg-slate-800/50">
+                    <li key={item.id} className="flex items-start gap-2 rounded-xl bg-tint p-2.5">
                       <SeverityBadge severity={item.severity} />
                       <div className="min-w-0">
                         <div className="text-sm font-bold">{item.title}</div>
@@ -151,7 +151,7 @@ export function AuditTab() {
       <Card>
         <div className="flex flex-wrap gap-2">
           <input
-            className="min-w-[140px] flex-1 rounded-lg border border-line bg-transparent px-2.5 py-1.5 text-sm dark:border-slate-600"
+            className="min-w-[140px] flex-1 rounded-lg border border-line bg-transparent px-2.5 py-1.5 text-sm"
             placeholder="جست‌وجو در یافته‌ها..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -221,7 +221,7 @@ export function AuditTab() {
               ['خالی', insight.headings.emptyCount],
               ['تکراری', insight.headings.duplicateTexts.length],
             ]} />
-            <ol className="space-y-1 rounded-xl bg-paper/70 p-2.5 text-xs dark:bg-slate-800/40">
+            <ol className="space-y-1 rounded-xl bg-tint p-2.5 text-xs">
               {insight.headings.outline.map((h) => (
                 <li key={h.index} style={{ paddingRight: `${(h.level - 1) * 12}px` }} className="truncate">
                   <span className="mono ltr text-muted">H{h.level}</span> {h.text || '—'}
@@ -283,7 +283,7 @@ export function AuditTab() {
           <Detail title="سیگنال‌های جست‌وجو">
             <div className="space-y-2">
               {insight.searchSignals.signals.map((s) => (
-                <div key={s.id} className="rounded-xl bg-paper/70 p-2.5 dark:bg-slate-800/40">
+                <div key={s.id} className="rounded-xl bg-tint p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold">{s.label}</span>
                     <Chip tone={s.status === 'strong' ? 'good' : s.status === 'weak' ? 'bad' : s.status === 'fair' ? 'warn' : 'neutral'}>

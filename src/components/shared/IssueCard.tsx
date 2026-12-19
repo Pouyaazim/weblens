@@ -12,9 +12,9 @@ function confidenceOf(check: CheckResult) {
 }
 
 function edgeColor(check: CheckResult): string {
-  if (check.status === 'fail') return 'var(--lens-danger)';
-  if (check.status === 'warning') return 'var(--lens-brass)';
-  return 'var(--lens-teal)';
+  if (check.status === 'fail') return 'var(--lens-gauge-bad)';
+  if (check.status === 'warning') return 'var(--lens-gauge-warn)';
+  return 'var(--lens-btn)';
 }
 
 /** کارت نمایش یک بررسی با شواهد، محل دقیق، اطمینان و پیشنهاد اصلاح. */
@@ -23,53 +23,53 @@ export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?
 
   return (
     <div
-      className="rounded-[16px] border border-[var(--lens-line)] bg-[rgba(255,255,255,0.03)]"
+      className="rounded-[16px] border border-line bg-surface"
       style={{ borderInlineStartWidth: 3, borderInlineStartStyle: 'solid', borderInlineStartColor: edgeColor(check) }}
     >
       <button
-        className="flex w-full items-center justify-between gap-2 p-3.5 text-right"
+        className="flex w-full items-start justify-between gap-2 p-3.5 text-right"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <StatusBadge status={check.status} />
-          <span className="truncate font-bold">{check.title}</span>
+        <span className="min-w-0 space-y-1.5">
+          <span className="block text-sm font-bold leading-6">{check.title}</span>
+          <span className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={check.status} />
+            <SeverityBadge severity={check.severity} />
+            <ConfidenceBadge confidence={confidenceOf(check)} />
+          </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1.5">
-          <ConfidenceBadge confidence={confidenceOf(check)} />
-          <SeverityBadge severity={check.severity} />
-          <span className="text-[var(--lens-muted)]">{open ? '▴' : '▾'}</span>
-        </span>
+        <span className={`mt-1 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden>▾</span>
       </button>
       {open && (
-        <div className="space-y-3 border-t border-[var(--lens-line)] p-3.5">
+        <div className="space-y-3 border-t border-line p-3.5">
           <div className="flex flex-wrap gap-1.5">
             <FindingTypeBadge type={findingTypeOf(check)} />
             <AnalysisKindBadge kind={check.analysisKind ?? 'deterministic'} />
-            {check.location && <span className="mono ltr rounded-lg bg-white/5 px-2 py-0.5 text-[11px]">{check.location}</span>}
+            {check.location && <span className="mono ltr rounded-lg bg-tint px-2 py-0.5 text-[11px]">{check.location}</span>}
           </div>
-          <p className="text-sm leading-7 text-[var(--lens-muted)]">{check.description}</p>
+          <p className="text-sm leading-7 text-muted">{check.description}</p>
           {check.whyItMatters && (
             <div>
-              <h4 className="mb-1 text-xs font-extrabold text-[var(--lens-brass)]">چرا مهم است</h4>
+              <h4 className="mb-1 text-xs font-extrabold text-warn">چرا مهم است</h4>
               <p className="text-sm leading-7">{check.whyItMatters}</p>
             </div>
           )}
           {check.evidence.length > 0 && (
             <div>
-              <h4 className="mb-1 text-xs font-extrabold text-[var(--lens-muted)]">شواهد</h4>
-              <ul className="space-y-1 rounded-xl bg-white/5 p-2.5">
+              <h4 className="mb-1 text-xs font-extrabold text-muted">شواهد</h4>
+              <ul className="space-y-1 rounded-xl bg-tint p-2.5">
                 {check.evidence.map((e, i) => (
-                  <li key={i} className="mono ltr break-all text-left text-xs leading-5 text-[var(--lens-muted)]">{e}</li>
+                  <li key={i} className="mono ltr break-all text-left text-xs leading-5 text-muted">{e}</li>
                 ))}
               </ul>
             </div>
           )}
-          <div className="rounded-xl border border-[rgba(74,168,255,0.2)] bg-[rgba(74,168,255,0.06)] p-3">
-            <h4 className="mb-1 text-xs font-extrabold text-[var(--lens-teal)]">پیشنهاد اصلاح</h4>
+          <div className="rounded-xl border border-line-strong bg-soft p-3">
+            <h4 className="mb-1 text-xs font-extrabold text-accent">پیشنهاد اصلاح</h4>
             <p className="text-sm leading-7">{check.recommendation}</p>
           </div>
-          {check.impact && <p className="text-xs leading-6 text-[var(--lens-muted)]">تأثیر احتمالی: {check.impact}</p>}
+          {check.impact && <p className="text-xs leading-6 text-muted">تأثیر احتمالی: {check.impact}</p>}
           {check.docs && check.docs.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {check.docs.map((doc) => (
@@ -78,7 +78,7 @@ export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?
                   href={doc}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-medium text-[var(--lens-teal)] underline-offset-2 hover:underline"
+                  className="text-[11px] font-medium text-accent underline-offset-2 hover:underline"
                 >
                   مستندات رسمی
                 </a>
@@ -86,7 +86,7 @@ export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?
             </div>
           )}
           {typeof check.priority === 'number' && (
-            <p className="text-[11px] text-[var(--lens-muted)]">اولویت محاسبه‌شده: {check.priority} از ۱۰۰</p>
+            <p className="text-[11px] text-muted">اولویت محاسبه‌شده: {check.priority} از ۱۰۰</p>
           )}
           {onExplain && check.status !== 'pass' && (
             <Button variant="ghost" className="text-xs" onClick={() => onExplain(check)}>توضیح با هوش مصنوعی</Button>

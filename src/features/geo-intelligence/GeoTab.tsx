@@ -13,7 +13,7 @@ export function GeoTab() {
 
   return (
     <div className="wl-rise space-y-4">
-      <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
+      <Card className="border-warn/30 bg-warn-soft">
         <p className="text-sm leading-7">
           ⚠️ GEO مفهومی در حال تحول است. امتیاز WebLens یک معیار داخلی و شفاف است، نه معیار رسمی هیچ موتور جست‌وجو یا مدل AI؛
           هیچ تضمینی برای Citation در ChatGPT، Gemini، Claude یا Perplexity ارائه نمی‌شود.

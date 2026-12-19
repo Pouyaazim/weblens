@@ -41,7 +41,7 @@ export function ScoreProfiles({ report, initial, onSave }: { report: EvidenceRep
       maxLength={20000} value={raw} onChange={(e) => { setRaw(e.target.value); setProfile(null); }}
       placeholder={'{"technical.title":{"value":1,"basis":"مبنای وزن در ارزیابی شما"}}'} />
     <Button variant="secondary" onClick={() => void apply()}>محاسبه و ثبت پروفایل</Button>
-    {error && <p role="alert" className="text-red-600">شناسه، وزن یا مبنا معتبر نیست، معیار هم‌پوشان است یا ثبت انجام نشد.</p>}
+    {error && <p role="alert" className="text-bad">شناسه، وزن یا مبنا معتبر نیست، معیار هم‌پوشان است یا ثبت انجام نشد.</p>}
     {profile && categories.map(([category, name]) => {
       const weights = new Map(Object.entries(profile));
       const { score, earned, total, missing, breakdown, weightedCoverage, confidence, excluded } = scoreEvidence(

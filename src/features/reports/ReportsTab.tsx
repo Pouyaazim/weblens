@@ -60,13 +60,13 @@ export function ReportsTab() {
       <Card>
         <div className="flex flex-wrap gap-2">
           <input
-            className="flex-1 rounded-lg border border-slate-300 bg-transparent p-2 text-sm dark:border-slate-600"
+            className="flex-1 rounded-lg border border-line-strong bg-transparent p-2 text-sm"
             placeholder="جست‌وجو در گزارش‌ها (URL یا عنوان)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <input
-            className="w-28 rounded-lg border border-slate-300 bg-transparent p-2 text-sm dark:border-slate-600"
+            className="w-28 rounded-lg border border-line-strong bg-transparent p-2 text-sm"
             type="number" min={0} max={100}
             placeholder="حداقل امتیاز"
             value={minScore}
@@ -76,7 +76,7 @@ export function ReportsTab() {
         </div>
       </Card>
 
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : reports.length === 0 ? (
+      {error ? <p role="alert" className="text-sm text-bad">{error}</p> : reports.length === 0 ? (
         <EmptyState title="گزارشی ذخیره نشده است" description="پس از تحلیل صفحه، گزارش به‌صورت خودکار در دستگاه شما ذخیره می‌شود." />
       ) : (
         <div className="space-y-2">
@@ -85,18 +85,18 @@ export function ReportsTab() {
               <div className="flex items-center justify-between gap-2" onClick={() => setSelected(selected?.id === r.id ? null : r)}>
                 <div className="min-w-0">
                   <div className="truncate font-medium">{r.title}</div>
-                  <div className="mono ltr truncate text-left text-xs text-slate-400">{r.url}</div>
-                  <div className="text-xs text-slate-500">{formatDateFa(r.analyzedAt)}</div>
+                  <div className="mono ltr truncate text-left text-xs text-muted">{r.url}</div>
+                  <div className="text-xs text-muted">{formatDateFa(r.analyzedAt)}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`rounded-full px-2 py-1 text-sm font-bold ${r.overallScore >= 80 ? 'bg-green-100 text-green-800' : r.overallScore >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`}>
+                  <span className={`rounded-full px-2 py-1 text-sm font-bold ${r.overallScore >= 80 ? 'bg-ok-soft text-ok' : r.overallScore >= 50 ? 'bg-warn-soft text-warn' : 'bg-bad-soft text-bad'}`}>
                     {formatScore(r.overallScore)}
                   </span>
-                  <Button variant="ghost" className="text-xs text-red-600" onClick={(e) => { e.stopPropagation(); void handleDelete(r.id); }}>حذف</Button>
+                  <Button variant="ghost" className="text-xs text-bad" onClick={(e) => { e.stopPropagation(); void handleDelete(r.id); }}>حذف</Button>
                 </div>
               </div>
               {selected?.id === r.id && (
-                <div className="mt-3 space-y-3 border-t border-slate-100 pt-3 dark:border-slate-700">
+                <div className="mt-3 space-y-3 border-t border-line pt-3">
                   <ExportPanel result={r.result} compact />
                   <div className="w-full space-y-1 text-xs">
                     <p>نسخهٔ معیار · {r.result.evidenceReport?.criteriaVersion ?? 'V1'}</p>

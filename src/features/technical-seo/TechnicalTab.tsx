@@ -62,7 +62,7 @@ export function TechnicalTab({ onExplain }: { onExplain?: (c: CheckResult) => vo
               key={s.id}
               onClick={() => setSection(s.id)}
               className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                section === s.id ? 'bg-ink text-white dark:bg-teal' : 'bg-black/5 text-ink-soft hover:bg-black/10 dark:bg-white/10 dark:text-slate-200'
+                section === s.id ? 'bg-btn text-white' : 'bg-tint text-ink hover:bg-soft'
               }`}
             >
               {s.label}
@@ -75,7 +75,7 @@ export function TechnicalTab({ onExplain }: { onExplain?: (c: CheckResult) => vo
               key={s}
               onClick={() => setSeverity(s)}
               className={`rounded-lg px-2 py-1 text-[11px] font-bold ${
-                severity === s ? 'bg-teal/20 text-teal-deep dark:text-sea' : 'text-muted hover:bg-black/5 dark:hover:bg-white/10'
+                severity === s ? 'bg-soft text-accent' : 'text-muted hover:bg-tint'
               }`}
             >
               {SEVERITY_FA[s]}

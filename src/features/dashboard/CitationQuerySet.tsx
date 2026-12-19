@@ -47,9 +47,9 @@ export function CitationQuerySet({ brand, experiment, history, page, onSave }: {
       <input ref={key} type="password" autoComplete="off" aria-label="کلید OpenAI" className="rounded border p-1" />
       <Button disabled={pending} variant="secondary" onClick={() => void execute()}>{pending ? 'در حال اجرا' : 'اجرای مجموعه پرسش'}</Button>
     </div>
-    {error && <p role="alert" className="text-red-600">{error}</p>}
+    {error && <p role="alert" className="text-bad">{error}</p>}
     {experiment && <p>منشأ آخرین نتیجه · {experiment.source === 'openai-responses-web-search-experiment' ? 'آزمایش خودکار Responses API' : 'مشاهدهٔ دستی کاربر'}</p>}
-    {experiment?.failures?.map((failure, index) => <p key={index} className="text-red-600">
+    {experiment?.failures?.map((failure, index) => <p key={index} className="text-bad">
       اجرا اندازه‌گیری نشد · {failure.query} · تکرار {failure.repeat}{failure.status ? ` · HTTP ${failure.status}` : ''}
     </p>)}
     {experiment?.runs.map((run, index) => <details key={index}>

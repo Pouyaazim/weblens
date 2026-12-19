@@ -46,7 +46,7 @@ export function PerformancePanel({ url, reports, onResult }: {
         </Button>
         <Button variant="secondary" disabled={pending} onClick={() => void measure(true)}>دریافت مستقیم CrUX با کلید</Button>
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-bad">{error}</p>}
       {reports.map((report) => (
         <section key={`${report.provider ?? 'pagespeed'}-${report.strategy}`} className="mt-4 border-t pt-2">
           <h4 className="text-sm font-semibold">{report.provider === 'crux' ? 'CrUX مستقیم' : 'PageSpeed'} · {report.strategy === 'mobile' ? 'موبایل' : 'دسکتاپ'} · {formatDateFa(report.receivedAt)}</h4>

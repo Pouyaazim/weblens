@@ -23,19 +23,19 @@ export function ExportPanel({ result, compact = false }: Props) {
     <Card className={compact ? 'p-3' : undefined}>
       <div className="space-y-3">
         <div>
-          <h3 className="text-sm font-extrabold text-[var(--lens-ink)]">خروجی گزارش</h3>
+          <h3 className="text-sm font-extrabold text-ink">خروجی گزارش</h3>
           {!compact && (
-            <p className="mt-1 text-xs text-[var(--lens-muted)]">
+            <p className="mt-1 text-xs text-muted">
               قالب و بخش را انتخاب کنید؛ همان برش دانلود می‌شود. برای PDF دیالوگ چاپ مرورگر باز می‌شود — Save as PDF را بزنید.
             </p>
           )}
         </div>
 
         <div className={`grid gap-3 ${compact ? 'grid-cols-1' : 'sm:grid-cols-2'}`}>
-          <label className="block text-xs text-[var(--lens-muted)]">
+          <label className="block text-xs text-muted">
             قالب خروجی
             <select
-              className="mt-1 w-full rounded-xl border border-[var(--lens-line)] bg-transparent px-3 py-2 text-sm text-[var(--lens-ink)]"
+              className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm text-ink"
               value={format}
               onChange={(event) => setFormat(event.target.value as ExportFormat)}
             >
@@ -45,10 +45,10 @@ export function ExportPanel({ result, compact = false }: Props) {
             </select>
           </label>
 
-          <label className="block text-xs text-[var(--lens-muted)]">
+          <label className="block text-xs text-muted">
             بخش گزارش
             <select
-              className="mt-1 w-full rounded-xl border border-[var(--lens-line)] bg-transparent px-3 py-2 text-sm text-[var(--lens-ink)]"
+              className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm text-ink"
               value={section}
               onChange={(event) => setSection(event.target.value as ExportSectionId)}
             >

@@ -26,7 +26,7 @@ export function EvidenceReport({ report, weights, onSaveWeights }: { report: Rep
       {Object.entries(categories).map(([category, label]) => {
         const observations = report.observations.filter((item) => item.category === category);
         return (
-          <section key={category} className="mb-3 border-t border-slate-300 pt-2 dark:border-slate-600">
+          <section key={category} className="mb-3 border-t border-line-strong pt-2">
             <h4 className="text-sm font-semibold">{label}</h4>
             {observations.length === 0 && <p className="text-xs">اندازه‌گیری این دسته هنوز پیاده‌سازی نشده است.</p>}
             {observations.map((item) => (

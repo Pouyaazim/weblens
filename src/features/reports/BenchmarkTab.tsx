@@ -65,7 +65,7 @@ export function BenchmarkTab({ current }: { current: AnalysisResult | null }) {
         <Button type="submit" disabled={!current?.evidenceReport && !reports.length}>ثبت نسخهٔ گزارش</Button>
       </form>
     </Card>
-    {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+    {error && <p className="text-sm text-bad" role="alert">{error}</p>}
     <Card>
       <div className="flex flex-wrap gap-2">
         <select className="max-w-full rounded border p-1" aria-label="پرونده Benchmark" value={selected}

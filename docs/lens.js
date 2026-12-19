@@ -13,7 +13,7 @@
   toggle?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    try { localStorage.setItem('weblens-theme', next); } catch (e) {}
+    try { localStorage.setItem('weblens-theme-v2', next); } catch (e) {}
   });
 
   const revealItems = document.querySelectorAll('.reveal');

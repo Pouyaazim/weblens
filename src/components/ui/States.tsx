@@ -4,8 +4,8 @@ import { Button } from './Button';
 export function Spinner({ label = 'در حال انجام...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-14" role="status" aria-live="polite">
-      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[rgba(74,168,255,0.18)] border-t-[var(--lens-teal)]" />
-      <p className="text-sm text-[var(--lens-muted)]">{label}</p>
+      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-line-strong border-t-[var(--lens-btn)]" />
+      <p className="text-sm text-muted">{label}</p>
     </div>
   );
 }
@@ -14,7 +14,7 @@ export function EmptyState({ title, description, action }: { title: string; desc
   return (
     <div className="wl-rise flex flex-col items-center justify-center gap-3 py-14 text-center">
       <div
-        className="grid h-14 w-14 place-items-center rounded-full border border-[var(--lens-line)] bg-[rgba(74,168,255,0.08)] text-[var(--lens-teal)]"
+        className="grid h-14 w-14 place-items-center rounded-full border border-line bg-soft text-accent"
         aria-hidden
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -23,7 +23,7 @@ export function EmptyState({ title, description, action }: { title: string; desc
         </svg>
       </div>
       <h3 className="text-lg font-extrabold tracking-tight">{title}</h3>
-      {description && <p className="max-w-sm text-sm leading-7 text-[var(--lens-muted)]">{description}</p>}
+      {description && <p className="max-w-sm text-sm leading-7 text-muted">{description}</p>}
       {action}
     </div>
   );
@@ -31,9 +31,9 @@ export function EmptyState({ title, description, action }: { title: string; desc
 
 export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' | 'error' }) {
   const tones = {
-    info: 'border-[var(--lens-line)] text-[var(--lens-muted)]',
-    warn: 'border-[rgba(224,179,106,0.35)] text-[var(--lens-brass)]',
-    error: 'border-[rgba(232,160,144,0.35)] text-[var(--lens-danger)]',
+    info: 'border-line text-muted',
+    warn: 'border-warn/30 text-warn',
+    error: 'border-bad/30 text-bad',
   };
   return <p role={tone === 'error' ? 'alert' : 'status'} className={`rounded-2xl border px-3 py-2 text-sm ${tones[tone]}`}>{children}</p>;
 }
@@ -42,7 +42,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <div className="wl-rise flex flex-col items-center justify-center gap-3 py-14 text-center" role="alert">
       <div
-        className="grid h-14 w-14 place-items-center rounded-full border border-[rgba(232,160,144,0.35)] bg-[rgba(232,160,144,0.08)] text-[var(--lens-danger)]"
+        className="grid h-14 w-14 place-items-center rounded-full border border-bad/30 bg-bad-soft text-bad"
         aria-hidden
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -51,8 +51,8 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
           <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
         </svg>
       </div>
-      <h3 className="text-lg font-extrabold text-[var(--lens-danger)]">تحلیل انجام نشد</h3>
-      <p className="max-w-sm text-sm leading-7 text-[var(--lens-muted)]">{message}</p>
+      <h3 className="text-lg font-extrabold text-bad">تحلیل انجام نشد</h3>
+      <p className="max-w-sm text-sm leading-7 text-muted">{message}</p>
       {onRetry && <Button variant="secondary" onClick={onRetry}>تلاش دوباره</Button>}
     </div>
   );

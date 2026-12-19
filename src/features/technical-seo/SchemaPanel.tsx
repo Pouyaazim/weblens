@@ -23,7 +23,7 @@ export function SchemaPanel({ result, onSave }: { result: AnalysisResult; onSave
     <Button variant="secondary" disabled={status === 'pending' || result.page.jsonLd.length === 0} onClick={() => void run()}>
       {status === 'pending' ? 'در حال بررسی' : 'بررسی واژگان'}
     </Button>
-    {status === 'failed' && <p role="alert" className="text-red-600">واژگان دریافت نشد یا گزارش ذخیره نشد.</p>}
+    {status === 'failed' && <p role="alert" className="text-bad">واژگان دریافت نشد یا گزارش ذخیره نشد.</p>}
     {report && <div className="my-2 space-y-1 text-xs">
       <p>Schema.org {report.version} · {report.checkedTerms} واژه بررسی شد · {report.skippedBranches} بخش یا واژه خارج از پوشش</p>
       {report.findings.map((finding, index) => <p key={index} className="break-all">

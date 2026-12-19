@@ -134,7 +134,7 @@ export function SiteAuditTab({ initialUrl, autoSave }: { initialUrl: string; aut
         <input ref={credential} type="password" autoComplete="off" aria-label="توکن محلی Audit" placeholder="توکن نشست" className="min-w-0 rounded border p-1" />
         <Button disabled={pending} type="submit">{pending ? 'در حال Audit' : 'شروع Audit سایت'}</Button>
       </form>
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-bad">{error}</p>}
       <p className="mt-2 text-xs">پردازش اصلی به مدل زبانی یا کلید سرویس خارجی نیاز ندارد. JavaScript صفحه اجرا و کل دامنه پیمایش نمی‌شود.</p>
     </Card>
     {history.length > 0 && <Card>
@@ -153,7 +153,7 @@ export function SiteAuditTab({ initialUrl, autoSave }: { initialUrl: string; aut
             .map(({ id, audit: item }) => <option key={id} value={id}>{item.analyzedAt}</option>)}
         </select>
       </label>}
-      {comparison?.warnings.map((warning) => <p key={warning} className="my-1 text-xs text-amber-700">{warning}</p>)}
+      {comparison?.warnings.map((warning) => <p key={warning} className="my-1 text-xs text-warn">{warning}</p>)}
       {comparison?.overallDelta != null && <p className="text-xs">تغییر امتیاز کل · {fmt(comparison.overallDelta)}</p>}
     </Card>}
     {audit && <>
