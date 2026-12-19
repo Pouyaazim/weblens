@@ -5,7 +5,7 @@
 
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
-    themeMeta?.setAttribute('content', theme === 'dark' ? '#14110e' : '#f6f1ea');
+    themeMeta?.setAttribute('content', theme === 'dark' ? '#0f1d33' : '#eaf6ff');
     toggle?.setAttribute('aria-label', theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تیره');
   };
 

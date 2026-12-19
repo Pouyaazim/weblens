@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="dark">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WebLens — وب‌لنز | دانلود افزونه کروم و فایرفاکس</title>
   <meta name="description" content="دانلود رایگان افزونه WebLens برای Chrome و Firefox. صفحه را برای SEO، محتوا و GEO ببین و بهترش کن." />
-  <meta name="theme-color" content="#14110e" />
+  <meta name="theme-color" content="#eaf6ff" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <link rel="canonical" href="https://weblens.ir/" />
@@ -18,19 +18,19 @@
   <link rel="icon" href="assets/favicon-32.png?v=019" type="image/png" sizes="32x32" />
   <link rel="icon" href="assets/favicon-16.png?v=019" type="image/png" sizes="16x16" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=019" sizes="180x180" />
-  <link rel="manifest" href="site.webmanifest?v=021" />
+  <link rel="manifest" href="site.webmanifest?v=050" />
   <script>
     (() => {
-      let theme = 'dark';
-      try { theme = localStorage.getItem('weblens-theme') || 'dark'; } catch (e) {}
+      let theme = 'light';
+      try { theme = localStorage.getItem('weblens-theme') || 'light'; } catch (e) {}
       document.documentElement.dataset.theme = theme;
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=041" />
-  <script src="lens.js?v=041" defer></script>
+  <link rel="stylesheet" href="styles.css?v=051" />
+  <script src="lens.js?v=050" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">رفتن به محتوا</a>
@@ -44,7 +44,7 @@
       <a href="#install">نصب</a>
       <a href="#features">قابلیت‌ها</a>
       <a href="#maker">سازنده</a>
-      <button class="theme-toggle" type="button" aria-label="تغییر به حالت روشن" title="تغییر تم">
+      <button class="theme-toggle" type="button" aria-label="تغییر به حالت تیره" title="تغییر تم">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
       </button>
@@ -81,29 +81,47 @@
           <article class="doc">
             <header class="doc-head" data-tag="head" data-note="توضیح متا ندارد" data-state="bad">
               <span class="doc-brand"><i class="bean"></i>کافه‌کتاب</span>
-              <span class="doc-nav"><span>دم‌آوری</span><span>دانه‌ها</span><span>فروشگاه</span></span>
-              <span class="doc-search"></span>
+              <span class="doc-nav"><span class="is-active">دم‌آوری</span><span>دانه‌ها</span><span>فروشگاه</span></span>
             </header>
             <div class="doc-body">
               <div class="doc-main">
                 <p class="doc-crumb">خانه / دم‌آوری / راهنما</p>
                 <h2 class="doc-title" data-tag="h1" data-note="۴۰ نویسه، مناسب" data-state="ok">راهنمای انتخاب قهوه برای دم‌آوری خانگی</h2>
                 <p class="doc-byline"><i class="avatar"></i><span>سارا مهدوی</span><span>۱۲ آذر ۱۴۰۵</span><span>۶ دقیقه</span></p>
-                <p data-tag="p" data-note="۱۴۲ کلمه، خوانا" data-state="ok">دم‌آوری خوب از دانهٔ تازه شروع می‌شود. قهوه‌ای که کمتر از یک ماه از رُست آن گذشته، عطر بیشتری دارد و طعمش یکدست‌تر است.</p>
+                <p class="doc-lead" data-tag="p" data-note="۱۴۲ کلمه، خوانا" data-state="ok">دم‌آوری خوب از دانهٔ تازه شروع می‌شود. قهوه‌ای که کمتر از یک ماه از رُست آن گذشته، عطر بیشتری دارد و طعمش یکدست‌تر است.</p>
                 <h3 data-tag="h3" data-note="بعد از h1 هیچ h2 نیامده" data-state="warn">آسیاب مناسب</h3>
                 <p data-tag="p" data-note="«ي» عربی به‌جای «ی»" data-state="warn">اگر <span class="typo">مي‌خواهيد</span> طعم یکنواخت بگیرید، آسیاب تیغه‌ای را کنار بگذارید و درجهٔ آسیاب را با روش دم‌آوری هماهنگ کنید.</p>
               </div>
               <div class="doc-img" data-tag="img" data-note="متن جایگزین خالی است" data-state="bad">
-                <span class="steam"><i></i><i></i><i></i></span>
-                <span class="cup"></span>
-                <span class="saucer"></span>
+                <svg class="scene" viewBox="0 -30 400 360" preserveAspectRatio="xMidYMax slice">
+                  <path class="scene-window" d="M262 214V96a54 54 0 0 1 108 0v118Z" />
+                  <rect class="scene-table" x="0" y="250" width="400" height="80" />
+                  <g class="scene-steam">
+                    <path d="M168 118c-12-16 10-26-2-44s8-26 0-40" />
+                    <path d="M192 112c-10-18 12-28 0-48s10-28 2-42" />
+                    <path d="M216 118c-12-16 10-26-2-44s8-26 0-40" />
+                  </g>
+                  <ellipse class="scene-shadow" cx="196" cy="268" rx="128" ry="22" />
+                  <ellipse class="scene-saucer" cx="192" cy="260" rx="122" ry="22" />
+                  <ellipse class="scene-saucer-in" cx="192" cy="256" rx="78" ry="12" />
+                  <path class="scene-handle" d="M262 156c40-6 44 50-6 56" />
+                  <path class="scene-cup" d="M112 138c0 78 34 118 80 118s80-40 80-118Z" />
+                  <path class="scene-cup-shade" d="M232 138h40c0 78-34 118-80 118 34-10 42-60 40-118Z" />
+                  <ellipse class="scene-cup" cx="192" cy="138" rx="80" ry="16" />
+                  <ellipse class="scene-coffee" cx="192" cy="140" rx="70" ry="12" />
+                  <path class="scene-crema" transform="translate(192 141) scale(1 .42)" d="M0 14C-26-2-20-26 0-12 20-26 26-2 0 14Z" />
+                  <g class="scene-spoon"><path d="M304 262l46-14" /><ellipse cx="298" cy="264" rx="10" ry="5" transform="rotate(-16 298 264)" /></g>
+                  <g class="scene-bean" transform="translate(58 292) rotate(-28)"><ellipse rx="12" ry="8" /><path d="M-10 0c4-4 8 4 20 0" /></g>
+                  <g class="scene-bean" transform="translate(88 312) rotate(18)"><ellipse rx="12" ry="8" /><path d="M-10 0c4-4 8 4 20 0" /></g>
+                  <g class="scene-bean" transform="translate(342 300) rotate(-8)"><ellipse rx="12" ry="8" /><path d="M-10 0c4-4 8 4 20 0" /></g>
+                </svg>
               </div>
             </div>
             <footer class="doc-foot" data-tag="schema" data-note="نویسندهٔ مقاله مشخص نیست" data-state="warn">
               <span class="doc-foot-title">مطالب مرتبط</span>
-              <span class="rel"><i></i>فرنچ‌پرس در پنج قدم</span>
-              <span class="rel"><i></i>نسبت آب به قهوه</span>
-              <span class="rel"><i></i>رُست روشن یا تیره؟</span>
+              <span class="rel"><i class="rel-thumb t-press"><svg viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="1.5" /><path d="M12 3v9M9 3h6M17 11h2v5h-2" /></svg></i><span><b>فرنچ‌پرس در پنج قدم</b></span></span>
+              <span class="rel"><i class="rel-thumb t-drop"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z" /></svg></i><span><b>نسبت آب به قهوه</b></span></span>
+              <span class="rel"><i class="rel-thumb t-roast"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)" /><path d="M8 17c3-2 5-8 8-10" /></svg></i><span><b>رُست روشن یا تیره؟</b></span></span>
             </footer>
           </article>
           <span class="lens"><i class="lens-handle"></i></span>
@@ -148,6 +166,7 @@
       </header>
       <ul class="feature-list">
         <li class="reveal">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" /></svg></span>
           <div>
             <h3>سئوی فنی</h3>
             <p>عنوان، توضیح متا، ترتیب هدینگ‌ها، Alt تصاویر، لینک‌ها و داده‌های ساخت‌یافته.</p>
@@ -155,6 +174,7 @@
           <span class="finding" data-state="bad"><code>img</code> سه تصویر بدون Alt</span>
         </li>
         <li class="reveal">
+          <span class="feature-icon is-alt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6" /></svg></span>
           <div>
             <h3>کیفیت محتوا</h3>
             <p>ساختار متن، خوانایی و نگارش فارسی؛ از نیم‌فاصله تا «ی» و «ک» عربی.</p>
@@ -162,6 +182,7 @@
           <span class="finding" data-state="warn"><code>p</code> ۴ بار «ي» عربی</span>
         </li>
         <li class="reveal">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8Z" /><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8Z" /></svg></span>
           <div>
             <h3>آمادگی GEO</h3>
             <p>اینکه موتورهای پاسخ‌گوی مبتنی بر هوش مصنوعی چقدر راحت صفحه را می‌فهمند و نقل می‌کنند.</p>
@@ -169,6 +190,7 @@
           <span class="finding" data-state="warn"><code>schema</code> نویسندهٔ مقاله مشخص نیست</span>
         </li>
         <li class="reveal">
+          <span class="feature-icon is-alt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7Z" /><path d="M14 3v5h5M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5" /></svg></span>
           <div>
             <h3>خروجی گزارش</h3>
             <p>Markdown، HTML، JSON یا PDF؛ کل گزارش یا فقط یک بخش مثل یافته‌ها و اقدام‌ها.</p>
@@ -192,7 +214,7 @@
             <small>کد منبع وب‌لنز، گزارش مشکل و پیشنهاد</small>
           </span>
         </a>
-        <a class="maker-card reveal" href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">
+        <a class="maker-card is-alt reveal" href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" /></svg>
           <span class="maker-card-text">
             <strong>لینکدین</strong>
@@ -200,6 +222,17 @@
             <small>همکاری، پیشنهاد و گفت‌وگوی حرفه‌ای</small>
           </span>
         </a>
+      </div>
+    </section>
+
+    <section class="cta-band reveal" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">صفحهٔ بعدی را با وب‌لنز باز کن</h2>
+        <p>رایگان و متن‌باز؛ نصبش کمتر از یک دقیقه طول می‌کشد.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="downloads/weblens-chrome.zip?v=0.1.9" download="weblens-chrome.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>دانلود برای Chrome</a>
+        <a class="btn btn-soft" href="downloads/weblens-firefox.zip?v=0.1.9" download="weblens-firefox.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>دانلود برای Firefox</a>
       </div>
     </section>
   </main>
