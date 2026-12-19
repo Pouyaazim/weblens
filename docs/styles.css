@@ -49,7 +49,6 @@
   --bar-bg: rgba(255, 255, 255, 0.92);
   --shadow-sm: 0 4px 14px rgba(24, 46, 80, 0.06);
   --shadow: 0 18px 44px rgba(24, 46, 80, 0.09);
-  --hero-bg: linear-gradient(140deg, #e3f4fd, #dcecfc 50%, #e4f0fd);
   --cta-bg: linear-gradient(120deg, #d5ecfc, #dcebfc 55%, #e6f1fd);
   --footer-bg: var(--blue-100);
   --ok-soft: #e3f6ee;
@@ -110,7 +109,6 @@
   --bar-bg: rgba(23, 43, 74, 0.88);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.2);
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
-  --hero-bg: linear-gradient(140deg, #13284a, #15305a 50%, #183a66);
   --cta-bg: linear-gradient(120deg, #15304f, #17355d 55%, #1a3d68);
   --footer-bg: #0c182b;
   --ok-soft: rgba(60, 196, 141, 0.14);
@@ -324,12 +322,9 @@ code {
 /* Hero */
 
 .hero {
-  width: min(calc(100% - 1.6rem), calc(var(--max) + 4rem));
-  margin: 1rem auto 0;
-  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.1rem, 3vw, 2rem) clamp(2rem, 4vw, 3rem);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  background: var(--hero-bg);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.3rem 3rem;
 }
 
 .hero-copy {
@@ -1485,7 +1480,6 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .hero,
   .cta-band {
     width: calc(100% - 1rem);
     border-radius: 20px;
