@@ -1,4 +1,40 @@
 (() => {
+  const root = document.documentElement;
+  const toggle = document.querySelector('.theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    themeMeta?.setAttribute('content', theme === 'dark' ? '#14110e' : '#f6f1ea');
+    toggle?.setAttribute('aria-label', theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تیره');
+  };
+
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('weblens-theme', next); } catch (e) {}
+  });
+
+  const revealItems = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && revealItems.length) {
+    root.classList.add('js-reveal');
+    revealItems.forEach((el) => {
+      const siblings = [...el.parentElement.children].filter((child) => child.classList.contains('reveal'));
+      el.style.setProperty('--delay', `${siblings.indexOf(el) * 0.08}s`);
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    revealItems.forEach((el) => observer.observe(el));
+  }
+})();
+
+(() => {
   const viewport = document.querySelector('.viewport');
   const doc = viewport?.querySelector('.doc');
   if (!viewport || !doc) return;

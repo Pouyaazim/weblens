@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WebLens — وب‌لنز | دانلود افزونه کروم و فایرفاکس</title>
   <meta name="description" content="دانلود رایگان افزونه WebLens برای Chrome و Firefox. صفحه را برای SEO، محتوا و GEO ببین و بهترش کن." />
-  <meta name="theme-color" content="#eef1f4" />
+  <meta name="theme-color" content="#14110e" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <link rel="canonical" href="https://weblens.ir/" />
@@ -18,12 +18,19 @@
   <link rel="icon" href="assets/favicon-32.png?v=019" type="image/png" sizes="32x32" />
   <link rel="icon" href="assets/favicon-16.png?v=019" type="image/png" sizes="16x16" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=019" sizes="180x180" />
-  <link rel="manifest" href="site.webmanifest?v=020" />
+  <link rel="manifest" href="site.webmanifest?v=021" />
+  <script>
+    (() => {
+      let theme = 'dark';
+      try { theme = localStorage.getItem('weblens-theme') || 'dark'; } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=032" />
-  <script src="lens.js?v=031" defer></script>
+  <link rel="stylesheet" href="styles.css?v=041" />
+  <script src="lens.js?v=041" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">رفتن به محتوا</a>
@@ -37,6 +44,10 @@
       <a href="#install">نصب</a>
       <a href="#features">قابلیت‌ها</a>
       <a href="#maker">سازنده</a>
+      <button class="theme-toggle" type="button" aria-label="تغییر به حالت روشن" title="تغییر تم">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
+      </button>
       <a class="nav-github" href="https://github.com/Pouyaazim/weblens" rel="noopener noreferrer" target="_blank">گیت‌هاب</a>
     </nav>
   </header>
@@ -44,7 +55,7 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <h1>صفحه را همان‌طور که هست ببین، بعد بهترش کن.</h1>
+        <h1><span>صفحه را همان‌طور</span> <span>که هست ببین،</span> <span>بعد بهترش کن.</span></h1>
         <div class="hero-side">
           <p class="lede">افزونهٔ رایگان کروم و فایرفاکس که SEO، کیفیت محتوا و آمادگی GEO هر صفحه را با شواهد خود همان صفحه نشان می‌دهد.</p>
           <div class="cta-row">
@@ -64,42 +75,51 @@
       <figure class="specimen">
         <div class="chrome-bar" aria-hidden="true">
           <span class="dots"><i></i><i></i><i></i></span>
-          <span class="url">kafeketab.ir/coffee-guide</span>
+          <span class="url"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="9" rx="2" /><path d="M9 10V8a3 3 0 0 1 6 0v2" /></svg>kafeketab.ir/brew/coffee-guide</span>
         </div>
         <div class="viewport" aria-hidden="true">
           <article class="doc">
             <header class="doc-head" data-tag="head" data-note="توضیح متا ندارد" data-state="bad">
-              <span class="doc-brand">کافه‌کتاب</span>
-              <span class="doc-nav"><span>خانه</span><span>دم‌آوری</span><span>فروشگاه</span></span>
+              <span class="doc-brand"><i class="bean"></i>کافه‌کتاب</span>
+              <span class="doc-nav"><span>دم‌آوری</span><span>دانه‌ها</span><span>فروشگاه</span></span>
+              <span class="doc-search"></span>
             </header>
-            <h2 class="doc-title" data-tag="h1" data-note="۴۰ نویسه، مناسب" data-state="ok">راهنمای انتخاب قهوه برای دم‌آوری خانگی</h2>
-            <p class="doc-meta">۱۲ آذر ۱۴۰۵، ۶ دقیقه مطالعه</p>
             <div class="doc-body">
-              <div class="doc-text">
-                <p data-tag="p" data-note="۱۴۲ کلمه" data-state="ok">دم‌آوری خوب از دانهٔ تازه شروع می‌شود. قهوه‌ای که کمتر از یک ماه از رُست آن گذشته، عطر بیشتری دارد و طعمش یکدست‌تر است.</p>
+              <div class="doc-main">
+                <p class="doc-crumb">خانه / دم‌آوری / راهنما</p>
+                <h2 class="doc-title" data-tag="h1" data-note="۴۰ نویسه، مناسب" data-state="ok">راهنمای انتخاب قهوه برای دم‌آوری خانگی</h2>
+                <p class="doc-byline"><i class="avatar"></i><span>سارا مهدوی</span><span>۱۲ آذر ۱۴۰۵</span><span>۶ دقیقه</span></p>
+                <p data-tag="p" data-note="۱۴۲ کلمه، خوانا" data-state="ok">دم‌آوری خوب از دانهٔ تازه شروع می‌شود. قهوه‌ای که کمتر از یک ماه از رُست آن گذشته، عطر بیشتری دارد و طعمش یکدست‌تر است.</p>
                 <h3 data-tag="h3" data-note="بعد از h1 هیچ h2 نیامده" data-state="warn">آسیاب مناسب</h3>
                 <p data-tag="p" data-note="«ي» عربی به‌جای «ی»" data-state="warn">اگر <span class="typo">مي‌خواهيد</span> طعم یکنواخت بگیرید، آسیاب تیغه‌ای را کنار بگذارید و درجهٔ آسیاب را با روش دم‌آوری هماهنگ کنید.</p>
               </div>
-              <div class="doc-img" data-tag="img" data-note="متن جایگزین خالی است" data-state="bad"></div>
+              <div class="doc-img" data-tag="img" data-note="متن جایگزین خالی است" data-state="bad">
+                <span class="steam"><i></i><i></i><i></i></span>
+                <span class="cup"></span>
+                <span class="saucer"></span>
+              </div>
             </div>
             <footer class="doc-foot" data-tag="schema" data-note="نویسندهٔ مقاله مشخص نیست" data-state="warn">
-              <span>مطالب مرتبط</span><span>فرنچ‌پرس در پنج قدم</span><span>نسبت آب به قهوه</span>
+              <span class="doc-foot-title">مطالب مرتبط</span>
+              <span class="rel"><i></i>فرنچ‌پرس در پنج قدم</span>
+              <span class="rel"><i></i>نسبت آب به قهوه</span>
+              <span class="rel"><i></i>رُست روشن یا تیره؟</span>
             </footer>
           </article>
-          <span class="lens"></span>
+          <span class="lens"><i class="lens-handle"></i></span>
         </div>
         <figcaption>لنز را روی صفحه ببر تا لایهٔ زیرین را ببینی؛ همان چیزی که وب‌لنز روی هر سایت نشانت می‌دهد.</figcaption>
       </figure>
     </section>
 
     <section class="install" id="install" aria-labelledby="install-title">
-      <header class="section-head">
+      <header class="section-head reveal">
         <h2 id="install-title">نصب در چهار قدم</h2>
         <p>زیپ مرورگرت را بگیر، از حالت فشرده خارجش کن و پوشهٔ <code>weblens</code> را به مرورگر بده.</p>
       </header>
 
       <div class="install-grid">
-        <article class="install-col">
+        <article class="install-col reveal">
           <h3>Chrome <a href="downloads/weblens-chrome.zip?v=0.1.9" download="weblens-chrome.zip">دانلود زیپ</a></h3>
           <ol class="steps">
             <li><strong>زیپ را باز کن</strong><p>با Extract، پوشهٔ <code>weblens</code> ساخته می‌شود.</p></li>
@@ -109,7 +129,7 @@
           </ol>
         </article>
 
-        <article class="install-col">
+        <article class="install-col reveal">
           <h3>Firefox <a href="downloads/weblens-firefox.zip?v=0.1.9" download="weblens-firefox.zip">دانلود زیپ</a></h3>
           <ol class="steps">
             <li><strong>زیپ را باز کن</strong><p>با Extract، پوشهٔ <code>weblens</code> ساخته می‌شود.</p></li>
@@ -122,33 +142,33 @@
     </section>
 
     <section class="features" id="features" aria-labelledby="features-title">
-      <header class="section-head">
+      <header class="section-head reveal">
         <h2 id="features-title">لنز روی چه چیزهایی می‌ایستد</h2>
         <p>هر یافته با شاهدی از همان صفحه می‌آید، نه با حدس کلی.</p>
       </header>
       <ul class="feature-list">
-        <li>
+        <li class="reveal">
           <div>
             <h3>سئوی فنی</h3>
             <p>عنوان، توضیح متا، ترتیب هدینگ‌ها، Alt تصاویر، لینک‌ها و داده‌های ساخت‌یافته.</p>
           </div>
           <span class="finding" data-state="bad"><code>img</code> سه تصویر بدون Alt</span>
         </li>
-        <li>
+        <li class="reveal">
           <div>
             <h3>کیفیت محتوا</h3>
             <p>ساختار متن، خوانایی و نگارش فارسی؛ از نیم‌فاصله تا «ی» و «ک» عربی.</p>
           </div>
           <span class="finding" data-state="warn"><code>p</code> ۴ بار «ي» عربی</span>
         </li>
-        <li>
+        <li class="reveal">
           <div>
             <h3>آمادگی GEO</h3>
             <p>اینکه موتورهای پاسخ‌گوی مبتنی بر هوش مصنوعی چقدر راحت صفحه را می‌فهمند و نقل می‌کنند.</p>
           </div>
           <span class="finding" data-state="warn"><code>schema</code> نویسندهٔ مقاله مشخص نیست</span>
         </li>
-        <li>
+        <li class="reveal">
           <div>
             <h3>خروجی گزارش</h3>
             <p>Markdown، HTML، JSON یا PDF؛ کل گزارش یا فقط یک بخش مثل یافته‌ها و اقدام‌ها.</p>
@@ -159,12 +179,28 @@
     </section>
 
     <section class="maker" id="maker" aria-labelledby="maker-title">
-      <h2 id="maker-title">ساختهٔ پویا عظیم‌زاده</h2>
-      <p>وب‌لنز را برای وب فارسی ساخته‌ام؛ آزاد، رایگان و با کدی که در گیت‌هاب می‌شود بررسی‌اش کرد.</p>
-      <p class="maker-links">
-        <a href="https://github.com/Pouyaazim" rel="noopener noreferrer" target="_blank">گیت‌هاب <span dir="ltr">@Pouyaazim</span></a>
-        <a href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">لینکدین</a>
-      </p>
+      <header class="section-head reveal">
+        <h2 id="maker-title">ساختهٔ پویا عظیم‌زاده</h2>
+        <p>وب‌لنز را برای وب فارسی ساخته‌ام؛ آزاد، رایگان و با کدی که در گیت‌هاب می‌شود بررسی‌اش کرد.</p>
+      </header>
+      <div class="maker-cards">
+        <a class="maker-card reveal" href="https://github.com/Pouyaazim" rel="noopener noreferrer" target="_blank">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" /></svg>
+          <span class="maker-card-text">
+            <strong>گیت‌هاب</strong>
+            <span dir="ltr">@Pouyaazim</span>
+            <small>کد منبع وب‌لنز، گزارش مشکل و پیشنهاد</small>
+          </span>
+        </a>
+        <a class="maker-card reveal" href="https://www.linkedin.com/in/pouya-ai/" rel="noopener noreferrer" target="_blank">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" /></svg>
+          <span class="maker-card-text">
+            <strong>لینکدین</strong>
+            <span>پویا عظیم‌زاده</span>
+            <small>همکاری، پیشنهاد و گفت‌وگوی حرفه‌ای</small>
+          </span>
+        </a>
+      </div>
     </section>
   </main>
 
