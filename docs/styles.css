@@ -10,7 +10,7 @@
   --brand-gradient: linear-gradient(135deg, #2d6bff 0%, #6b4dff 55%, #a64dff 100%);
   --danger: #e8a090;
   --font: "Vazirmatn", Tahoma, sans-serif;
-  --latin: "Cormorant Garamond", "Times New Roman", serif;
+  --latin: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --max: 1120px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -184,10 +184,15 @@ main,
 .latin-mark {
   margin: 0.45rem 0 1.4rem;
   font-family: var(--latin);
-  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--brass);
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
 }
 
 .hero h1 {
@@ -575,7 +580,9 @@ main,
 
 .steps span {
   font-family: var(--latin);
-  font-size: 1.7rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--brass);
 }
@@ -649,8 +656,9 @@ code {
 .maker-links strong {
   color: var(--brass);
   font-family: var(--latin);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .maker-links span {
