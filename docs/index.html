@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=019" />
+  <link rel="stylesheet" href="styles.css?v=021" />
 </head>
 <body>
   <a class="skip" href="#main">رفتن به محتوا</a>
@@ -57,27 +57,29 @@
       </div>
 
       <div class="hero-lens" aria-hidden="true">
+        <div class="lens-body">
+        <span class="lens-handle"></span>
         <div class="lens-rim">
           <div class="lens-glass">
-            <div class="panel">
-              <header>
-                <span>وب‌لنز</span>
-                <span class="live">تحلیل صفحه</span>
-              </header>
-              <p class="score">۸۴</p>
-              <p class="score-label">امتیاز کلی</p>
+            <div class="lens-read">
+              <p class="live"><span class="pulse"></span>تحلیل زنده</p>
+              <div class="score-ring">
+                <p class="score">۸۴</p>
+                <p class="score-label">امتیاز کلی</p>
+              </div>
               <ul class="meters">
-                <li><span>سئوی فنی</span><b style="--w:92%"></b></li>
-                <li><span>محتوا</span><b style="--w:78%"></b></li>
-                <li><span>GEO</span><b style="--w:86%"></b></li>
+                <li><span>سئوی فنی</span><b style="--w:92%"></b><i>۹۲</i></li>
+                <li><span>محتوا</span><b style="--w:78%"></b><i>۷۸</i></li>
+                <li><span>GEO</span><b style="--w:86%"></b><i>۸۶</i></li>
               </ul>
               <ol class="notes">
-                <li>عنوان صفحه درست است</li>
-                <li>۳ تصویر بدون متن جایگزین</li>
-                <li>Schema ناقص مانده</li>
+                <li class="ok">عنوان درست</li>
+                <li class="warn">۳ تصویر بدون Alt</li>
+                <li class="bad">Schema ناقص</li>
               </ol>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
