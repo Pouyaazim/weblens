@@ -371,7 +371,7 @@ main,
   width: 74%;
   display: grid;
   justify-items: center;
-  gap: 0.75em;
+  gap: 0.85em;
   font-size: clamp(9px, 4.2cqi, 17px);
   text-align: center;
   transition: transform 0.6s var(--ease);
@@ -406,7 +406,7 @@ main,
 
 .score-ring {
   --fill: 84;
-  width: 7.4em;
+  width: 7.8em;
   aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
@@ -439,38 +439,44 @@ main,
   list-style: none;
   margin: 0;
   padding: 0;
-  width: 100%;
-  display: grid;
-  gap: 0.45em;
+  display: flex;
+  justify-content: center;
+  gap: 1.3em;
 }
 
 .meters li {
   display: grid;
-  grid-template-columns: 4.6em minmax(0, 1fr) 1.6em;
-  gap: 0.55em;
-  align-items: center;
-  font-size: 0.74em;
+  justify-items: center;
+  gap: 0.4em;
+  font-size: 0.66em;
   color: var(--muted);
-  text-align: start;
+  animation: rise 0.6s var(--ease) both;
 }
 
+.meters li:nth-child(1) { animation-delay: 0.55s; }
+.meters li:nth-child(2) { animation-delay: 0.7s; }
+.meters li:nth-child(3) { animation-delay: 0.85s; }
+
 .meters b {
-  display: block;
-  height: 0.5em;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--teal-deep), var(--teal) 60%, var(--brass));
-  width: var(--w);
-  transform-origin: right center;
-  box-shadow: 0 0 10px rgba(74, 168, 255, 0.35);
-  animation: grow 1s var(--ease) 0.35s both;
+  --fill: var(--v);
+  width: 4.4em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(closest-side, #0e1729 78%, transparent 79% 100%),
+    conic-gradient(from -90deg, var(--teal-deep), var(--teal) calc(var(--fill) * 0.6%), var(--brass) calc(var(--fill) * 1%), rgba(255, 255, 255, 0.08) 0);
+  box-shadow: 0 0 16px rgba(74, 168, 255, 0.18);
+  animation: fill-ring 1.2s var(--ease) 0.7s both;
 }
 
 .meters i {
   font-style: normal;
+  font-size: 1.35em;
   font-weight: 800;
   color: var(--ink);
 }
-
 .notes {
   margin: 0;
   padding: 0;
@@ -724,7 +730,6 @@ code {
 
 @keyframes fill-ring {
   from { --fill: 0; }
-  to { --fill: 84; }
 }
 
 @keyframes pulse {
@@ -752,10 +757,6 @@ code {
   100% { transform: translateY(380%); opacity: 0; }
 }
 
-@keyframes grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
 
 @media (max-width: 900px) {
   .hero {
