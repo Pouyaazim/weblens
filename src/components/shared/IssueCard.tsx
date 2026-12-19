@@ -65,7 +65,7 @@ export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?
               </ul>
             </div>
           )}
-          <div className="rounded-xl border border-[rgba(62,224,200,0.2)] bg-[rgba(62,224,200,0.06)] p-3">
+          <div className="rounded-xl border border-[rgba(74,168,255,0.2)] bg-[rgba(74,168,255,0.06)] p-3">
             <h4 className="mb-1 text-xs font-extrabold text-[var(--lens-teal)]">پیشنهاد اصلاح</h4>
             <p className="text-sm leading-7">{check.recommendation}</p>
           </div>

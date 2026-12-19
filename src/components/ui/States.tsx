@@ -4,7 +4,7 @@ import { Button } from './Button';
 export function Spinner({ label = 'در حال انجام...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-14" role="status" aria-live="polite">
-      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[rgba(62,224,200,0.18)] border-t-[var(--lens-teal)]" />
+      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[rgba(74,168,255,0.18)] border-t-[var(--lens-teal)]" />
       <p className="text-sm text-[var(--lens-muted)]">{label}</p>
     </div>
   );
@@ -14,7 +14,7 @@ export function EmptyState({ title, description, action }: { title: string; desc
   return (
     <div className="wl-rise flex flex-col items-center justify-center gap-3 py-14 text-center">
       <div
-        className="grid h-14 w-14 place-items-center rounded-full border border-[var(--lens-line)] bg-[rgba(62,224,200,0.08)] text-[var(--lens-teal)]"
+        className="grid h-14 w-14 place-items-center rounded-full border border-[var(--lens-line)] bg-[rgba(74,168,255,0.08)] text-[var(--lens-teal)]"
         aria-hidden
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

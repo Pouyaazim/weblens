@@ -25,8 +25,4 @@ for (const legacy of ['0.1.0', '0.1.1']) {
   }
 }
 
-if (existsSync('public/icon/128.png')) {
-  copyFileSync('public/icon/128.png', 'docs/assets/icon-128.png');
-}
-
 console.log('updated downloads from', zip, '->', version, statSync('docs/downloads/weblens-chrome.zip').size);

@@ -3,7 +3,7 @@ export function ScoreGauge({ score, label, size = 110 }: { score: number; label:
   const r = 42;
   const c = 2 * Math.PI * r;
   const offset = c - (Math.max(0, Math.min(100, score)) / 100) * c;
-  const color = score >= 80 ? '#3ee0c8' : score >= 50 ? '#e0b36a' : '#e8a090';
+  const color = score >= 80 ? '#4aa8ff' : score >= 50 ? '#e0b36a' : '#e8a090';
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div className="relative" style={{ width: size, height: size }}>

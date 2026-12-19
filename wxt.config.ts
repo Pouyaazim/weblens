@@ -8,7 +8,7 @@ if (googleClientId && !/^[a-z\d-]+\.apps\.googleusercontent\.com$/i.test(googleC
   throw new Error('WEBLENS_GOOGLE_CLIENT_ID must be a Google OAuth client ID.');
 }
 
-const VERSION = '0.1.8';
+const VERSION = '0.1.9';
 
 // WebLens — افزونه تحلیل SEO/GEO/محتوا (Manifest V3)
 export default defineConfig({

@@ -10,7 +10,7 @@ const STATUS_FA: Record<CheckStatus, string> = {
 };
 
 const STATUS_COLORS: Record<CheckStatus, string> = {
-  pass: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  pass: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
   fail: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
   warning: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
   'not-applicable': 'bg-white/5 text-[var(--lens-muted)]',
@@ -20,7 +20,7 @@ const SEVERITY_COLORS: Record<Severity, string> = {
   critical: 'bg-[var(--lens-danger)] text-[#1c140b]',
   high: 'bg-[rgba(232,160,144,0.16)] text-[var(--lens-danger)]',
   medium: 'bg-[rgba(224,179,106,0.16)] text-[var(--lens-brass)]',
-  low: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  low: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
   info: 'bg-white/5 text-[var(--lens-muted)]',
 };
 
@@ -31,7 +31,7 @@ export const CONFIDENCE_FA: Record<ConfidenceLevel, string> = {
 };
 
 const CONFIDENCE_COLORS: Record<ConfidenceLevel, string> = {
-  high: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  high: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
   medium: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
   low: 'bg-white/5 text-[var(--lens-muted)]',
 };
@@ -47,7 +47,7 @@ export const FINDING_TYPE_FA: Record<FindingType, string> = {
 const FINDING_TYPE_COLORS: Record<FindingType, string> = {
   verified: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
   risk: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
-  opportunity: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+  opportunity: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
   heuristic: 'bg-white/5 text-[var(--lens-muted)]',
   informational: 'bg-white/5 text-[var(--lens-muted)]',
 };
@@ -81,7 +81,7 @@ export function AnalysisKindBadge({ kind }: { kind: AnalysisKind }) {
 export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
   const tones = {
     neutral: 'bg-white/5 text-[var(--lens-muted)]',
-    good: 'bg-[rgba(62,224,200,0.12)] text-[var(--lens-teal)]',
+    good: 'bg-[rgba(74,168,255,0.12)] text-[var(--lens-teal)]',
     warn: 'bg-[rgba(224,179,106,0.14)] text-[var(--lens-brass)]',
     bad: 'bg-[rgba(232,160,144,0.14)] text-[var(--lens-danger)]',
   };

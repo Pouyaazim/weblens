@@ -6,7 +6,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS = {
-  primary: 'bg-[var(--lens-brass)] text-[#1c140b] hover:brightness-110 disabled:opacity-45 shadow-[0_10px_24px_rgba(224,179,106,0.16)]',
+  primary: 'bg-[image:var(--lens-gradient)] text-white hover:brightness-110 disabled:opacity-45 shadow-[0_10px_24px_rgba(107,77,255,0.28)]',
   secondary: 'bg-transparent text-[var(--lens-ink)] border border-[var(--lens-line)] hover:border-[var(--lens-teal)] hover:text-[var(--lens-teal)] disabled:opacity-45',
   danger: 'bg-[rgba(232,160,144,0.16)] text-[var(--lens-danger)] border border-[rgba(232,160,144,0.35)] hover:bg-[rgba(232,160,144,0.24)] disabled:opacity-45',
   ghost: 'text-[var(--lens-muted)] hover:text-[var(--lens-ink)] hover:bg-white/5 disabled:opacity-45',

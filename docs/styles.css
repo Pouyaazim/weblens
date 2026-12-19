@@ -4,9 +4,10 @@
   --ink: #f4efe6;
   --muted: #b7c0c6;
   --line: rgba(244, 239, 230, 0.14);
-  --teal: #3ee0c8;
-  --teal-deep: #149a8a;
-  --brass: #e0b36a;
+  --teal: #4aa8ff;
+  --teal-deep: #2d6bff;
+  --brass: #a66bff;
+  --brand-gradient: linear-gradient(135deg, #2d6bff 0%, #6b4dff 55%, #a64dff 100%);
   --danger: #e8a090;
   --font: "Vazirmatn", Tahoma, sans-serif;
   --latin: "Cormorant Garamond", "Times New Roman", serif;
@@ -52,7 +53,7 @@ a {
   z-index: 50;
   padding: 0.6rem 0.9rem;
   background: var(--brass);
-  color: #1a140c;
+  color: #fff;
   border-radius: 10px;
   text-decoration: none;
   font-weight: 700;
@@ -72,8 +73,8 @@ a {
 
 .bloom {
   background:
-    radial-gradient(ellipse 55% 45% at 12% 18%, rgba(62, 224, 200, 0.16), transparent 60%),
-    radial-gradient(ellipse 40% 35% at 88% 78%, rgba(224, 179, 106, 0.1), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 12% 18%, rgba(74, 168, 255, 0.16), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 88% 78%, rgba(166, 107, 255, 0.1), transparent 62%),
     linear-gradient(180deg, #070b10 0%, #0a1218 100%);
 }
 
@@ -115,8 +116,10 @@ main,
   letter-spacing: -0.03em;
 }
 
-.brand-mark img {
-  border-radius: 10px;
+.brand-logo {
+  width: auto;
+  height: 2.1rem;
+  filter: drop-shadow(0 0 10px rgba(107, 77, 255, 0.35));
 }
 
 .top-links {
@@ -223,14 +226,14 @@ main,
 }
 
 .btn-primary {
-  background: var(--brass);
-  color: #1c140b;
-  box-shadow: 0 12px 30px rgba(224, 179, 106, 0.18);
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(166, 107, 255, 0.18);
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
-  background: #efc684;
+  filter: brightness(1.12);
   transform: translateY(-2px);
 }
 
@@ -269,7 +272,7 @@ main,
   box-shadow:
     0 0 0 1px rgba(244, 239, 230, 0.12),
     0 30px 80px rgba(0, 0, 0, 0.45),
-    inset 0 0 40px rgba(62, 224, 200, 0.08);
+    inset 0 0 40px rgba(74, 168, 255, 0.08);
   animation: iris 1.15s var(--ease) both;
 }
 
@@ -455,7 +458,7 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.86em;
   color: var(--teal);
-  background: rgba(62, 224, 200, 0.08);
+  background: rgba(74, 168, 255, 0.08);
   padding: 0.08rem 0.35rem;
   border-radius: 6px;
 }
@@ -504,7 +507,7 @@ code {
 .maker-links a:focus-visible {
   border-color: var(--brass);
   transform: translateY(-3px);
-  background: rgba(224, 179, 106, 0.06);
+  background: rgba(166, 107, 255, 0.06);
 }
 
 .maker-links strong {
@@ -529,6 +532,17 @@ code {
   gap: 0.8rem 1.4rem;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.footer-brand {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.footer-brand .brand-logo {
+  height: 1.6rem;
 }
 
 .site-footer nav {
@@ -640,6 +654,10 @@ code {
 
   .nav-github {
     display: none;
+  }
+
+  .brand-logo {
+    height: 1.75rem;
   }
 
   .cta-row {

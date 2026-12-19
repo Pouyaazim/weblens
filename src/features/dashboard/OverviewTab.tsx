@@ -161,7 +161,7 @@ function Stat({ value, label, tone }: { value: number; label: string; tone: 'bad
   const tones = {
     bad: 'border-[rgba(232,160,144,0.35)] text-[var(--lens-danger)]',
     warn: 'border-[rgba(224,179,106,0.35)] text-[var(--lens-brass)]',
-    good: 'border-[rgba(62,224,200,0.3)] text-[var(--lens-teal)]',
+    good: 'border-[rgba(74,168,255,0.3)] text-[var(--lens-teal)]',
     neutral: 'border-[var(--lens-line)] text-[var(--lens-muted)]',
   };
   return (

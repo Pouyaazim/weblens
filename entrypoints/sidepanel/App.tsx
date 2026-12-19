@@ -135,7 +135,7 @@ export default function App() {
     <div className="lens-shell">
       <header className="lens-header">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="lens-brand"><span aria-hidden="true" className="lens-mark" />وب‌لنز</h1>
+          <h1 className="lens-brand"><img src="/logo.png" width={240} height={126} alt="" className="lens-logo" />وب‌لنز</h1>
           {status === 'success' && (
             <Button variant="secondary" onClick={() => void analyze()}>تحلیل دوباره</Button>
           )}
