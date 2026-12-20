@@ -74,7 +74,7 @@ export function BenchmarkTab({ current }: { current: AnalysisResult | null }) {
           <option value="">پرونده را انتخاب کنید</option>
           {cases.map((item) => <option value={item.id} key={item.id}>{item.report.url} · {item.capturedAt}</option>)}
         </select>
-        <Button disabled={!cases.length} onClick={() => printHtml(exportBenchmarkHtml(cases))}>PDF</Button>
+        <Button disabled={!cases.length} onClick={() => void printHtml(exportBenchmarkHtml(cases), 'weblens-benchmark.pdf')}>PDF</Button>
         <Button disabled={!cases.length} variant="secondary" onClick={() => downloadFile('weblens-benchmark.json', JSON.stringify({ cases, metrics: summarizeBenchmark(cases) }, null, 2), 'application/json')}>JSON</Button>
         <Button disabled={!cases.length} variant="secondary" onClick={() => downloadFile('weblens-benchmark.csv', benchmarkCsv(cases), 'text/csv;charset=utf-8')}>CSV</Button>
       </div>

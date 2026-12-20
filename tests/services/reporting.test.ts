@@ -4,6 +4,7 @@ import { buildReport } from '@/services/reporting/report-builder';
 import { exportHtml, exportJson, exportMarkdown, prepareExport } from '@/services/reporting/export';
 import { sliceAnalysis } from '@/services/reporting/sections';
 import { dedupeFindings } from '@/services/reporting/plain';
+import { buildPdfFromJpegPages } from '@/services/reporting/pdf';
 import { articlePage } from '../fixtures/pages';
 
 describe('Report Builder and Export', () => {
@@ -78,5 +79,19 @@ describe('Report Builder and Export', () => {
     const pdf = prepareExport(result, 'pdf', 'all');
     expect(pdf.print).toBe(true);
     expect(pdf.content).toContain('<!DOCTYPE html>');
+  });
+
+  it('باینری استاندارد PDF چندصفحه‌ای A4 می‌سازد', () => {
+    const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const pdfBytes = buildPdfFromJpegPages([
+      { bytes: fakeJpeg, width: 1588, height: 2246 },
+      { bytes: fakeJpeg, width: 1588, height: 2246 },
+    ]);
+    const text = new TextDecoder('latin1').decode(pdfBytes);
+    expect(text.startsWith('%PDF-1.4\n')).toBe(true);
+    expect(text).toContain('/Count 2');
+    expect(text).toContain('/MediaBox [0 0 595.28 841.89]');
+    expect(text).toContain('xref\n0 9\n');
+    expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
   });
 });

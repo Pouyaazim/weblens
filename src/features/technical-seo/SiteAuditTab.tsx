@@ -162,7 +162,7 @@ export function SiteAuditTab({ initialUrl, autoSave }: { initialUrl: string; aut
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold">نمای کل سایت · {fmt(audit.overall.value)} از ۱۰۰</h3>
           <div className="flex flex-wrap gap-1.5">
-            <Button onClick={() => printHtml(exportSiteAuditHtml(audit))}>PDF</Button>
+            <Button onClick={() => void printHtml(exportSiteAuditHtml(audit), 'weblens-site-audit.pdf')}>PDF</Button>
             <Button variant="secondary" onClick={() => downloadFile('weblens-site-audit.html', exportSiteAuditHtml(audit), 'text/html;charset=utf-8')}>HTML</Button>
             <Button variant="secondary" onClick={() => downloadFile('weblens-site-audit.json', JSON.stringify(audit, null, 2), 'application/json')}>JSON</Button>
           </div>

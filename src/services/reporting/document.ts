@@ -1,4 +1,5 @@
 import { formatScore } from '@/utils/format';
+import { downloadPdfFromHtml } from './pdf';
 import { hasPersian, SEVERITY_FA, type PlainFinding } from './plain';
 
 export function escapeHtml(s: string): string {
@@ -38,7 +39,7 @@ p { margin: 0; }
 .muted { color: var(--muted); font-size: 12.5px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; break-inside: avoid; page-break-inside: avoid; }
 .stack > * + * { margin-top: 10px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .score { text-align: center; }
 .score b { display: block; font-size: 30px; line-height: 1.2; }
@@ -162,28 +163,7 @@ export function section(title: string, content: string): string {
   return content.trim() ? `<h2>${escapeHtml(title)}</h2>${content}` : '';
 }
 
-/** چاپ گزارش در یک iframe جدا، بعد از بارگذاری فونت، بدون چاپ خود پنل افزونه. */
-export function printHtml(html: string) {
-  const iframe = document.createElement('iframe');
-  Object.assign(iframe.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
-  document.body.appendChild(iframe);
-  const doc = iframe.contentDocument;
-  const win = iframe.contentWindow;
-  if (!doc || !win) {
-    iframe.remove();
-    return;
-  }
-  doc.open();
-  doc.write(html);
-  doc.close();
-  let printed = false;
-  const print = () => {
-    if (printed) return;
-    printed = true;
-    win.focus();
-    win.print();
-    setTimeout(() => iframe.remove(), 1000);
-  };
-  const fonts = doc.fonts?.ready ?? Promise.resolve();
-  void Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1500))]).then(print);
+/** ساخت و دانلود مستقیم فایل PDF از HTML گزارش. */
+export function printHtml(html: string, filename = 'weblens-report.pdf'): Promise<void> {
+  return downloadPdfFromHtml(html, filename);
 }

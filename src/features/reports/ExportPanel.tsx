@@ -16,7 +16,7 @@ interface Props {
 }
 
 const FORMAT_HINT: Record<ExportFormat, string> = {
-  pdf: 'برای چاپ یا ارسال؛ در پنجرهٔ چاپ «Save as PDF» را بزنید.',
+  pdf: 'فایل PDF چندصفحه‌ای آمادهٔ ارسال و چاپ؛ مستقیم دانلود می‌شود.',
   html: 'صفحهٔ وب زیبا و قابل اشتراک که در هر مرورگری باز می‌شود.',
   md: 'متن ساده برای Notion، گیت‌هاب یا مستندات تیم.',
   json: 'دادهٔ خام برای برنامه‌نویس‌ها و ابزارهای دیگر.',
@@ -29,6 +29,17 @@ const ORDERED_FORMATS = ['pdf', 'html', 'md', 'json']
 export function ExportPanel({ result, compact = false }: Props) {
   const [format, setFormat] = useState<ExportFormat>('pdf');
   const [section, setSection] = useState<ExportSectionId>('all');
+  const [busy, setBusy] = useState(false);
+
+  async function handleExport() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await downloadExport(result, format, section);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Card className={compact ? 'p-3' : undefined}>
@@ -75,8 +86,8 @@ export function ExportPanel({ result, compact = false }: Props) {
           </div>
         </fieldset>
 
-        <Button className="w-full" onClick={() => downloadExport(result, format, section)}>
-          {format === 'pdf' ? 'دریافت PDF' : 'دانلود فایل'}
+        <Button className="w-full" disabled={busy} onClick={() => void handleExport()}>
+          {busy ? 'در حال ساخت PDF...' : format === 'pdf' ? 'دریافت PDF' : 'دانلود فایل'}
         </Button>
       </div>
     </Card>

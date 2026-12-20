@@ -98,6 +98,7 @@ export default function App() {
   const { status, result, error, setLoading, setResult, setError } = useAnalysisStore();
   const { settings, loaded, load } = useSettingsStore();
   const [storageError, setStorageError] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [robotsText, setRobotsText] = useState('');
   const [sitemapText, setSitemapText] = useState('');
 
@@ -299,11 +300,16 @@ export default function App() {
                     <button
                       type="button"
                       className="lens-pdf-btn"
-                      onClick={() => downloadExport(result, 'pdf', DETAIL_EXPORT[detail])}
+                      disabled={pdfBusy}
+                      onClick={() => {
+                        if (pdfBusy) return;
+                        setPdfBusy(true);
+                        void downloadExport(result, 'pdf', DETAIL_EXPORT[detail]).finally(() => setPdfBusy(false));
+                      }}
                       title={`دریافت PDF بخش ${DETAILS.find((item) => item.id === detail)?.label}`}
                     >
                       <Icon name="download" />
-                      PDF
+                      {pdfBusy ? '...' : 'PDF'}
                     </button>
                   )}
                 </div>

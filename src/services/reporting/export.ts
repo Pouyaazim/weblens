@@ -152,11 +152,11 @@ export function prepareExport(
   return { filename: `${base}.html`, content: html, mime: 'text/html;charset=utf-8', print: false };
 }
 
-/** دانلود یا باز کردن دیالوگ چاپ (برای PDF) بر اساس انتخاب کاربر. */
-export function downloadExport(result: AnalysisResult, format: ExportFormat, section: ExportSectionId = 'all'): void {
+/** دانلود مستقیم فایل خروجی (شامل ساخت واقعی فایل PDF چندصفحه‌ای A4). */
+export async function downloadExport(result: AnalysisResult, format: ExportFormat, section: ExportSectionId = 'all'): Promise<void> {
   const prepared = prepareExport(result, format, section);
   if (prepared.print) {
-    printHtml(prepared.content);
+    await printHtml(prepared.content, prepared.filename);
     return;
   }
   downloadFile(prepared.filename, prepared.content, prepared.mime);
@@ -199,7 +199,7 @@ export function exportHtml(result: AnalysisResult, section: ExportSectionId = 'a
   if (extras.trim()) parts.push(`<div class="appendix">${extras}</div>`);
 
   return reportDocument({
-    kicker: `گزارش ${sectionLabel(section)}`,
+    kicker: section === 'all' ? 'گزارش کامل' : `گزارش ${sectionLabel(section)}`,
     title: result.title || 'صفحهٔ بدون عنوان',
     url: result.url,
     meta: [`زمان تحلیل: ${formatDateFa(result.analyzedAt)}`, `امتیاز کلی: ${formatScore(result.scores.overall)}`],
@@ -229,8 +229,11 @@ export function downloadFile(filename: string, content: string, mime = 'text/pla
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 function evidenceSections(result: AnalysisResult): string {
