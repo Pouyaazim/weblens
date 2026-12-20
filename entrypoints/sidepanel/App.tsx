@@ -15,6 +15,8 @@ import { GeoTab } from '@/features/geo-intelligence/GeoTab';
 import { AuditTab } from '@/features/audit/AuditTab';
 import { ReportsTab } from '@/features/reports/ReportsTab';
 import { ExportPanel } from '@/features/reports/ExportPanel';
+import { downloadExport } from '@/services/reporting/export';
+import type { ExportSectionId } from '@/services/reporting/sections';
 import { SettingsTab } from '@/features/settings/SettingsTab';
 import { Button } from '@/components/ui/Button';
 import { Spinner, EmptyState, ErrorState, Notice } from '@/components/ui/States';
@@ -38,6 +40,7 @@ const ICONS = {
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm7.4 3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2.2-1.3L14.4 3h-4l-.4 2.4a7 7 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7 7 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   back: 'M9 6l6 6-6 6',
+  download: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14',
 } as const;
 
 function Icon({ name, className = '' }: { name: keyof typeof ICONS; className?: string }) {
@@ -62,6 +65,14 @@ const DETAILS: Array<{ id: DetailId; label: string }> = [
   { id: 'review', label: 'بازبینی' },
   { id: 'export', label: 'خروجی' },
 ];
+
+const DETAIL_EXPORT: Record<Exclude<DetailId, 'export'>, ExportSectionId> = {
+  summary: 'summary',
+  technical: 'technical',
+  content: 'content',
+  geo: 'geo',
+  review: 'issues',
+};
 
 const MORE: Array<{ id: Exclude<MoreId, 'menu'>; label: string; hint: string }> = [
   { id: 'site-audit', label: 'Audit سایت', hint: 'چند صفحه از همان دامنه را می‌خزد و نمای کل سئو و GEO سایت را می‌دهد.' },
@@ -280,8 +291,21 @@ export default function App() {
             {status === 'success' && result && (
               <div className="space-y-3">
                 <div className="lens-page-strip">
-                  <strong>{result.title || 'بدون عنوان'}</strong>
-                  <span className="mono ltr" dir="ltr" title={result.url}>{hostOf(result.url)}</span>
+                  <div className="min-w-0">
+                    <strong>{result.title || 'بدون عنوان'}</strong>
+                    <span className="mono ltr" dir="ltr" title={result.url}>{hostOf(result.url)}</span>
+                  </div>
+                  {detail !== 'export' && (
+                    <button
+                      type="button"
+                      className="lens-pdf-btn"
+                      onClick={() => downloadExport(result, 'pdf', DETAIL_EXPORT[detail])}
+                      title={`دریافت PDF بخش ${DETAILS.find((item) => item.id === detail)?.label}`}
+                    >
+                      <Icon name="download" />
+                      PDF
+                    </button>
+                  )}
                 </div>
                 <div className="lens-subtabs" role="tablist" aria-label="بخش‌های نتیجه">
                   {DETAILS.map((item) => (

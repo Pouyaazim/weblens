@@ -7,12 +7,13 @@ import type { Severity } from '@/types/analysis';
 import { EvidenceReport } from './EvidenceReport';
 import type { ReadinessWeights } from '@/engines/v2/scoring';
 import { INTENT_FA } from '@/engines/content/intelligence';
+import { dedupeFindings } from '@/services/reporting/plain';
 
 export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeights?: (weights: ReadinessWeights) => Promise<void>; showDetails?: boolean }) {
   const { result } = useAnalysisStore();
   if (!result) return null;
   const { scores, summary, recommendations, actionPlan, coverage, insight, limitations } = result;
-  const topRecs = recommendations.slice(0, 5);
+  const topRecs = dedupeFindings(recommendations).slice(0, 5);
   const severities: Severity[] = ['critical', 'high', 'medium', 'low'];
   const immediate = actionPlan.find((g) => g.key === 'immediate');
 
@@ -45,39 +46,25 @@ export function OverviewTab({ onSaveWeights, showDetails = false }: { onSaveWeig
         </ul>
       </Card>
 
-      {immediate && immediate.items.length > 0 && (
-        <Card>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-base font-extrabold">اقدام فوری</h3>
-            <Chip tone="bad">{immediate.items.length} مورد</Chip>
-          </div>
-          <ul className="space-y-1.5">
-            {immediate.items.slice(0, 3).map((item) => (
-              <li key={item.id} className="flex items-start gap-2 rounded-xl bg-tint p-2.5">
-                <SeverityBadge severity={item.severity} />
-                <div className="min-w-0">
-                  <div className="text-sm font-bold">{item.title}</div>
-                  <div className="text-xs leading-6 text-muted">{item.action}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
       <Card>
-        <h3 className="mb-3 text-base font-extrabold tracking-tight">اولویت‌های اصلاح</h3>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="text-base font-extrabold tracking-tight">مهم‌ترین کارها برای بهتر شدن صفحه</h3>
+          {immediate && immediate.items.length > 0 && <Chip tone="bad">{immediate.items.length} فوری</Chip>}
+        </div>
         {topRecs.length === 0 ? (
           <p className="text-sm leading-7 text-muted">پیشنهاد فعالی نیست؛ وضعیت صفحه خوب به نظر می‌رسد.</p>
         ) : (
           <ul className="space-y-2">
             {topRecs.map((r) => (
-              <li key={r.id} className="flex items-start gap-3 rounded-xl bg-tint p-3">
-                <SeverityBadge severity={r.severity} />
-                <div className="min-w-0">
-                  <div className="text-sm font-bold">{r.title}</div>
-                  <div className="mt-0.5 text-xs leading-6 text-muted">{r.action}</div>
+              <li key={r.id} className="rounded-xl bg-tint p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-bold leading-6">{r.title}</div>
+                  <SeverityBadge severity={r.severity} />
                 </div>
+                <dl className="mt-1.5 space-y-1 text-xs leading-6">
+                  <div className="flex gap-1.5"><dt className="shrink-0 font-bold text-bad">مشکل:</dt><dd className="text-muted">{r.problem}</dd></div>
+                  <div className="flex gap-1.5"><dt className="shrink-0 font-bold text-accent">راه‌حل:</dt><dd className="text-ink">{r.action}</dd></div>
+                </dl>
               </li>
             ))}
           </ul>

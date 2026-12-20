@@ -35,7 +35,7 @@ export function sliceAnalysis(result: AnalysisResult, section: ExportSectionId):
     return {
       ...result,
       checks: [],
-      issues: [],
+      issues: [...result.issues].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)).slice(0, 5),
       recommendations: [],
       actionPlan: [],
       evidenceReport: undefined,

@@ -5,7 +5,8 @@ import { auditAxes, analyzeSite, type AuditAxis, type AuditFinding, type AuditSc
 import { requestSiteCrawl } from '@/services/extraction/site-crawl';
 import { listSiteAudits, saveSiteAudit, type StoredSiteAudit } from '@/services/storage/site-audits';
 import { compareSiteAudits } from '@/services/reporting/compare-site-audits';
-import { downloadFile } from '@/services/reporting/export';
+import { downloadFile, printHtml } from '@/services/reporting/export';
+import { exportSiteAuditHtml } from '@/services/reporting/site-audit-export';
 
 const names: Record<AuditAxis, string> = {
   technical: 'سئوی فنی', content: 'سئوی محتوا', geo: 'آمادگی GEO',
@@ -160,7 +161,11 @@ export function SiteAuditTab({ initialUrl, autoSave }: { initialUrl: string; aut
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold">نمای کل سایت · {fmt(audit.overall.value)} از ۱۰۰</h3>
-          <Button variant="secondary" onClick={() => downloadFile('weblens-site-audit.json', JSON.stringify(audit, null, 2), 'application/json')}>خروجی Audit</Button>
+          <div className="flex flex-wrap gap-1.5">
+            <Button onClick={() => printHtml(exportSiteAuditHtml(audit))}>PDF</Button>
+            <Button variant="secondary" onClick={() => downloadFile('weblens-site-audit.html', exportSiteAuditHtml(audit), 'text/html;charset=utf-8')}>HTML</Button>
+            <Button variant="secondary" onClick={() => downloadFile('weblens-site-audit.json', JSON.stringify(audit, null, 2), 'application/json')}>JSON</Button>
+          </div>
         </div>
         <p dir="ltr" className="break-all text-xs">{audit.seed} · {audit.analyzedAt} · {audit.rubric}</p>
         <p className="my-2 text-xs">{audit.pages.length} URL بررسی‌شده · {stopLabels[audit.scope.stop]} · {audit.scope.pending} در صف ثبت‌شده

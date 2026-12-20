@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { listReports } from '@/services/storage/reports';
 import type { AnalysisResult } from '@/types/analysis';
-import { downloadFile } from '@/services/reporting/export';
+import { downloadFile, printHtml } from '@/services/reporting/export';
+import { exportBenchmarkHtml } from '@/services/reporting/benchmark-export';
 import { benchmarkCsv, captureBenchmark, listBenchmark, pairedRows, recordReview, summarizeBenchmark,
   type BenchmarkCase, type Verdict } from '@/services/storage/human-benchmark';
 
@@ -73,6 +74,7 @@ export function BenchmarkTab({ current }: { current: AnalysisResult | null }) {
           <option value="">پرونده را انتخاب کنید</option>
           {cases.map((item) => <option value={item.id} key={item.id}>{item.report.url} · {item.capturedAt}</option>)}
         </select>
+        <Button disabled={!cases.length} onClick={() => printHtml(exportBenchmarkHtml(cases))}>PDF</Button>
         <Button disabled={!cases.length} variant="secondary" onClick={() => downloadFile('weblens-benchmark.json', JSON.stringify({ cases, metrics: summarizeBenchmark(cases) }, null, 2), 'application/json')}>JSON</Button>
         <Button disabled={!cases.length} variant="secondary" onClick={() => downloadFile('weblens-benchmark.csv', benchmarkCsv(cases), 'text/csv;charset=utf-8')}>CSV</Button>
       </div>

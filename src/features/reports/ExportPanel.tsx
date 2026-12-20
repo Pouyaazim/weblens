@@ -15,56 +15,68 @@ interface Props {
   compact?: boolean;
 }
 
+const FORMAT_HINT: Record<ExportFormat, string> = {
+  pdf: 'برای چاپ یا ارسال؛ در پنجرهٔ چاپ «Save as PDF» را بزنید.',
+  html: 'صفحهٔ وب زیبا و قابل اشتراک که در هر مرورگری باز می‌شود.',
+  md: 'متن ساده برای Notion، گیت‌هاب یا مستندات تیم.',
+  json: 'دادهٔ خام برای برنامه‌نویس‌ها و ابزارهای دیگر.',
+};
+
+const ORDERED_FORMATS = ['pdf', 'html', 'md', 'json']
+  .map((id) => EXPORT_FORMATS.find((item) => item.id === id))
+  .filter((item): item is (typeof EXPORT_FORMATS)[number] => Boolean(item));
+
 export function ExportPanel({ result, compact = false }: Props) {
-  const [format, setFormat] = useState<ExportFormat>('md');
+  const [format, setFormat] = useState<ExportFormat>('pdf');
   const [section, setSection] = useState<ExportSectionId>('all');
 
   return (
     <Card className={compact ? 'p-3' : undefined}>
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div>
           <h3 className="text-sm font-extrabold text-ink">خروجی گزارش</h3>
-          {!compact && (
-            <p className="mt-1 text-xs text-muted">
-              قالب و بخش را انتخاب کنید؛ همان برش دانلود می‌شود. برای PDF دیالوگ چاپ مرورگر باز می‌شود — Save as PDF را بزنید.
-            </p>
-          )}
+          {!compact && <p className="mt-1 text-xs leading-6 text-muted">قالب و بخش را انتخاب کن؛ گزارش با همان طراحی وب‌لنز ساخته می‌شود.</p>}
         </div>
 
-        <div className={`grid gap-3 ${compact ? 'grid-cols-1' : 'sm:grid-cols-2'}`}>
-          <label className="block text-xs text-muted">
-            قالب خروجی
-            <select
-              className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm text-ink"
-              value={format}
-              onChange={(event) => setFormat(event.target.value as ExportFormat)}
-            >
-              {EXPORT_FORMATS.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
+        <fieldset>
+          <legend className="mb-2 text-xs font-bold text-muted">قالب</legend>
+          <div className="lens-choice-grid" role="radiogroup" aria-label="قالب خروجی">
+            {ORDERED_FORMATS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={format === item.id}
+                className="lens-choice"
+                onClick={() => setFormat(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-5 text-muted">{FORMAT_HINT[format]}</p>
+        </fieldset>
 
-          <label className="block text-xs text-muted">
-            بخش گزارش
-            <select
-              className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm text-ink"
-              value={section}
-              onChange={(event) => setSection(event.target.value as ExportSectionId)}
-            >
-              {EXPORT_SECTIONS.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <fieldset>
+          <legend className="mb-2 text-xs font-bold text-muted">بخش</legend>
+          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="بخش گزارش">
+            {EXPORT_SECTIONS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={section === item.id}
+                className="lens-chip-choice"
+                onClick={() => setSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-        <Button
-          variant="secondary"
-          className="w-full sm:w-auto"
-          onClick={() => downloadExport(result, format, section)}
-        >
-          {format === 'pdf' ? 'باز کردن چاپ / PDF' : 'دانلود خروجی'}
+        <Button className="w-full" onClick={() => downloadExport(result, format, section)}>
+          {format === 'pdf' ? 'دریافت PDF' : 'دانلود فایل'}
         </Button>
       </div>
     </Card>

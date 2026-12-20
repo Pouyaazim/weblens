@@ -53,11 +53,9 @@ describe('V2 evidence preview', () => {
   it('exports the V2 preview and escapes evidence in HTML', () => {
     const result = analyzePage(makePage({ title: '<script>alert(1)</script>' }));
     expect(exportJson(result)).toContain('"algorithmVersion": "V2"');
+    expect(exportJson(result)).toContain('technical.title');
     const html = exportHtml(result);
-    expect(html).toContain('technical.title');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>');
-    const legacy = { ...result, evidenceReport: undefined };
-    expect(exportHtml(legacy)).not.toContain('technical.title');
   });
 });

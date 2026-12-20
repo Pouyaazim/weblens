@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import type { CheckResult } from '@/types/analysis';
-import { StatusBadge, SeverityBadge, ConfidenceBadge, FindingTypeBadge, AnalysisKindBadge } from './Badges';
+import { hasPersian } from '@/services/reporting/plain';
+import { StatusBadge, SeverityBadge } from './Badges';
 import { Button } from '../ui/Button';
-
-function findingTypeOf(check: CheckResult) {
-  return check.findingType ?? (check.status === 'fail' ? 'verified' : check.status === 'warning' ? 'risk' : 'informational');
-}
-
-function confidenceOf(check: CheckResult) {
-  return check.confidence ?? ((check.analysisKind ?? 'deterministic') === 'deterministic' ? 'high' : 'medium');
-}
 
 function edgeColor(check: CheckResult): string {
   if (check.status === 'fail') return 'var(--lens-gauge-bad)';
   if (check.status === 'warning') return 'var(--lens-gauge-warn)';
-  return 'var(--lens-btn)';
+  if (check.status === 'pass') return 'var(--lens-gauge-ok)';
+  return 'var(--lens-line-strong)';
 }
 
-/** کارت نمایش یک بررسی با شواهد، محل دقیق، اطمینان و پیشنهاد اصلاح. */
+/** کارت یک بررسی: مشکل چیست، چطور اصلاح شود، و در صفحه چه دیدیم. */
 export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?: (check: CheckResult) => void }) {
   const [open, setOpen] = useState(check.status === 'fail');
+  const needsFix = check.status === 'fail' || check.status === 'warning';
+  const sample = check.evidence.find(Boolean);
 
   return (
     <div
@@ -34,63 +30,42 @@ export function IssueCard({ check, onExplain }: { check: CheckResult; onExplain?
         <span className="min-w-0 space-y-1.5">
           <span className="block text-sm font-bold leading-6">{check.title}</span>
           <span className="flex flex-wrap items-center gap-1.5">
-            <StatusBadge status={check.status} />
-            <SeverityBadge severity={check.severity} />
-            <ConfidenceBadge confidence={confidenceOf(check)} />
+            {needsFix ? <SeverityBadge severity={check.severity} /> : <StatusBadge status={check.status} />}
           </span>
+          {!open && <span className="lens-clamp-2 block text-xs leading-6 text-muted">{check.description}</span>}
         </span>
         <span className={`mt-1 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden>▾</span>
       </button>
       {open && (
-        <div className="space-y-3 border-t border-line p-3.5">
-          <div className="flex flex-wrap gap-1.5">
-            <FindingTypeBadge type={findingTypeOf(check)} />
-            <AnalysisKindBadge kind={check.analysisKind ?? 'deterministic'} />
-            {check.location && <span className="mono ltr rounded-lg bg-tint px-2 py-0.5 text-[11px]">{check.location}</span>}
+        <div className="space-y-2.5 border-t border-line p-3.5">
+          <div className="lens-fact">
+            <h4>{needsFix ? 'مشکل' : 'نتیجه'}</h4>
+            <p>{check.description}</p>
           </div>
-          <p className="text-sm leading-7 text-muted">{check.description}</p>
-          {check.whyItMatters && (
-            <div>
-              <h4 className="mb-1 text-xs font-extrabold text-warn">چرا مهم است</h4>
-              <p className="text-sm leading-7">{check.whyItMatters}</p>
+          {needsFix && check.recommendation && (
+            <div className="lens-fact lens-fact-fix">
+              <h4>راه‌حل</h4>
+              <p>{check.recommendation}</p>
             </div>
           )}
-          {check.evidence.length > 0 && (
-            <div>
-              <h4 className="mb-1 text-xs font-extrabold text-muted">شواهد</h4>
-              <ul className="space-y-1 rounded-xl bg-tint p-2.5">
-                {check.evidence.map((e, i) => (
-                  <li key={i} className="mono ltr break-all text-left text-xs leading-5 text-muted">{e}</li>
-                ))}
-              </ul>
-            </div>
+          {sample && (
+            <p className="text-[11.5px] leading-6 text-muted">
+              در صفحه:{' '}
+              <span dir="auto" className={`${hasPersian(sample) ? '' : 'mono '}lens-auto-dir break-all text-ink`}>{sample}</span>
+            </p>
           )}
-          <div className="rounded-xl border border-line-strong bg-soft p-3">
-            <h4 className="mb-1 text-xs font-extrabold text-accent">پیشنهاد اصلاح</h4>
-            <p className="text-sm leading-7">{check.recommendation}</p>
-          </div>
-          {check.impact && <p className="text-xs leading-6 text-muted">تأثیر احتمالی: {check.impact}</p>}
-          {check.docs && check.docs.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {check.docs.map((doc) => (
-                <a
-                  key={doc}
-                  href={doc}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] font-medium text-accent underline-offset-2 hover:underline"
-                >
-                  مستندات رسمی
+          {(onExplain && needsFix) || check.docs?.length ? (
+            <div className="flex flex-wrap items-center gap-3">
+              {onExplain && needsFix && (
+                <Button variant="ghost" className="text-xs" onClick={() => onExplain(check)}>توضیح ساده‌تر با هوش مصنوعی</Button>
+              )}
+              {check.docs?.[0] && (
+                <a href={check.docs[0]} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-accent underline-offset-2 hover:underline">
+                  راهنمای رسمی
                 </a>
-              ))}
+              )}
             </div>
-          )}
-          {typeof check.priority === 'number' && (
-            <p className="text-[11px] text-muted">اولویت محاسبه‌شده: {check.priority} از ۱۰۰</p>
-          )}
-          {onExplain && check.status !== 'pass' && (
-            <Button variant="ghost" className="text-xs" onClick={() => onExplain(check)}>توضیح با هوش مصنوعی</Button>
-          )}
+          ) : null}
         </div>
       )}
     </div>

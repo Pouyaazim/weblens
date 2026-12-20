@@ -3,6 +3,7 @@ import { analyzePage } from '@/services/analysis-service';
 import { buildReport } from '@/services/reporting/report-builder';
 import { exportHtml, exportJson, exportMarkdown, prepareExport } from '@/services/reporting/export';
 import { sliceAnalysis } from '@/services/reporting/sections';
+import { dedupeFindings } from '@/services/reporting/plain';
 import { articlePage } from '../fixtures/pages';
 
 describe('Report Builder and Export', () => {
@@ -11,20 +12,21 @@ describe('Report Builder and Export', () => {
     const ids = report.sections.map((s) => s.id);
     expect(ids).toEqual(expect.arrayContaining([
       'executive', 'technical', 'content', 'signals', 'geo', 'structured-data',
-      'performance', 'issues', 'strengths', 'action-plan', 'limitations',
+      'performance', 'issues', 'strengths', 'action-plan',
     ]));
+    expect(ids).not.toContain('limitations');
     expect(report.overall).toBeGreaterThanOrEqual(0);
-    expect(report.limitations.length).toBeGreaterThan(0);
   });
 
-  it('گزارش HTML شامل یافته‌ها، برنامهٔ اقدام و محدودیت‌هاست', () => {
+  it('گزارش HTML شامل مشکل، راه‌حل و برنامهٔ اقدام است و بخش محدودیت‌ها ندارد', () => {
     const result = analyzePage(articlePage);
     const html = exportHtml(result);
     expect(html).toContain('<!DOCTYPE html>');
-    expect(html).toContain('برنامهٔ اقدام');
-    expect(html).toContain('محدودیت‌ها');
-    expect(html).toContain('یافته‌ها با شواهد');
-    for (const issue of result.issues.slice(0, 3)) {
+    expect(html).not.toContain('محدودیت‌ها');
+    expect(html).toContain('مشکلات و راه‌حل‌ها');
+    expect(html).not.toContain('چرا مهم است');
+    expect(html).toContain('راه‌حل');
+    for (const issue of dedupeFindings(result.issues).slice(0, 3)) {
       expect(html).toContain(issue.title.replace(/&/g, '&amp;'));
     }
   });
@@ -42,6 +44,18 @@ describe('Report Builder and Export', () => {
     const json = JSON.parse(exportJson(result)) as Record<string, unknown>;
     expect(json.engineVersion).toBe(result.engineVersion);
     expect(Array.isArray(json.issues)).toBe(true);
+    expect(exportJson(result)).not.toContain('"limitations"');
+  });
+
+  it('هیچ قالب و بخشی محدودیت‌ها را خروجی نمی‌دهد', () => {
+    const result = analyzePage(articlePage);
+    for (const section of ['all', 'summary', 'technical', 'content', 'geo', 'issues', 'actions'] as const) {
+      for (const format of ['html', 'md', 'json', 'pdf'] as const) {
+        const { content } = prepareExport(result, format, section);
+        expect(content).not.toContain('محدودیت‌ها');
+        expect(content).not.toContain('"limitations"');
+      }
+    }
   });
 
   it('خروجی Markdown و برش بخشی درست کار می‌کند', () => {

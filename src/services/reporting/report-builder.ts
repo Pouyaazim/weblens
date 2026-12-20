@@ -1,6 +1,6 @@
 /**
  * Report Builder — ساخت ساختار گزارش از نتیجهٔ تحلیل واقعی.
- * هر بخش فقط از داده موجود ساخته می‌شود و محدودیت‌ها صریح اعلام می‌شوند.
+ * هر بخش فقط از داده موجود ساخته می‌شود.
  */
 import type { AnalysisResult } from '@/types/analysis';
 import { INTENT_FA } from '@/engines/content/intelligence';
@@ -19,7 +19,6 @@ export interface BuiltReport {
   title: string;
   overall: number;
   sections: ReportSection[];
-  limitations: string[];
 }
 
 export function buildReport(result: AnalysisResult): BuiltReport {
@@ -146,24 +145,12 @@ export function buildReport(result: AnalysisResult): BuiltReport {
     ]),
   });
 
-  sections.push({
-    id: 'limitations',
-    title: 'محدودیت‌ها و اطمینان',
-    status: 'unknown',
-    summary: 'تحلیل فقط بر داده‌های قابل مشاهدهٔ صفحه استوار است.',
-    items: [
-      `confidence: ${Object.entries(coverage.byConfidence).map(([k, v]) => `${CONFIDENCE_FA[k as keyof typeof CONFIDENCE_FA]}: ${v}`).join(' | ')}`,
-      ...result.limitations,
-    ],
-  });
-
   return {
     generatedAt: new Date().toISOString(),
     url: result.url,
     title: result.title,
     overall: scores.overall,
     sections,
-    limitations: result.limitations,
   };
 }
 
