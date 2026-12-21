@@ -1102,11 +1102,13 @@ code {
 }
 
 .feature-list li {
-  display: grid;
-  align-content: start;
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.7rem;
-  padding: 1.4rem 1.5rem;
+  min-width: 0;
+  height: 100%;
+  padding: 1.15rem 1.2rem 1.15rem;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
@@ -1118,12 +1120,43 @@ code {
   box-shadow: var(--shadow-sm);
 }
 
+.feature-list li:last-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.2rem;
+}
+
+.feature-list li:last-child .feature-head {
+  grid-column: 1;
+}
+
+.feature-list li:last-child p {
+  grid-column: 1;
+}
+
+.feature-list li:last-child .finding {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin-top: 0;
+  justify-self: end;
+}
+
+.feature-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .feature-icon {
   display: grid;
   place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  border-radius: 14px;
+  flex: 0 0 auto;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 12px;
   background: var(--icon-blue-bg);
   color: var(--icon-blue);
 }
@@ -1144,14 +1177,17 @@ code {
 }
 
 .feature-list h3 {
-  margin: 0 0 0.2rem;
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: 1.12rem;
   font-weight: 800;
+  line-height: 1.35;
 }
 
 .feature-list p {
   margin: 0;
   color: var(--muted);
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
 .finding {
@@ -1159,14 +1195,17 @@ code {
   --c-ink: var(--ok-ink);
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 0.5rem;
-  margin-top: 0.2rem;
+  max-width: 100%;
+  margin-top: auto;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   background: var(--c-bg);
   color: var(--c-ink);
   font-size: 0.85rem;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .finding[data-state="warn"] { --c-bg: var(--warn-soft); --c-ink: var(--warn-ink); }
@@ -1520,8 +1559,18 @@ code {
     width: 100%;
   }
 
-  .feature-list li {
-    grid-template-columns: 1fr;
+  .feature-list li,
+  .feature-list li:last-child {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .feature-list li:last-child .finding {
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: auto;
   }
 
   .finding {

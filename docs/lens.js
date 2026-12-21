@@ -9,11 +9,25 @@
     toggle?.setAttribute('aria-label', theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تیره');
   };
 
-  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const storedTheme = () => {
+    try { return localStorage.getItem('weblens-theme-v2') || ''; } catch { return ''; }
+  };
+  const resolvedTheme = () => {
+    const stored = storedTheme();
+    if (stored === 'light' || stored === 'dark') return stored;
+    return systemTheme.matches ? 'dark' : 'light';
+  };
+
+  applyTheme(resolvedTheme());
+  systemTheme.addEventListener('change', () => {
+    if (storedTheme() === 'light' || storedTheme() === 'dark') return;
+    applyTheme(resolvedTheme());
+  });
   toggle?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    try { localStorage.setItem('weblens-theme-v2', next); } catch (e) {}
+    try { localStorage.setItem('weblens-theme-v2', next); } catch {}
   });
 
   const revealItems = document.querySelectorAll('.reveal');
