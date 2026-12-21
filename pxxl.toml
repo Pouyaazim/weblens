@@ -1,0 +1,15 @@
+name = "weblens"
+domainChoice = "pxxl.pro"
+environment = "production"
+deployEnvironment = "prod"
+language = "html"
+framework = "static"
+baseDirectory = "docs"
+
+version = 1
+
+[build]
+language = "html"
+framework = "static"
+baseDirectory = "docs"
+outputDirectory = "docs"

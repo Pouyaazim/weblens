@@ -1,0 +1,15 @@
+:root { --bg:#eaf6ff; --surface:#fff; --ink:#182e50; --muted:#4b6283; --line:#d5ecfc; --btn:#438fc5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.8 Vazirmatn, Tahoma, sans-serif; }
+.shell { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; }
+label { display: block; margin: 8px 0; }
+input, select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+button { margin: 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--btn); color: #fff; cursor: pointer; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px; text-align: right; vertical-align: top; }
+.error { color: #b3354a; }
+.muted { color: var(--muted); font-size: 13px; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+.bars i { display: block; width: 14px; background: #438fc5; border-radius: 4px 4px 0 0; }

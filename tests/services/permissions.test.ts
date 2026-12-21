@@ -6,7 +6,7 @@ describe('permission policy', () => {
     expect(REQUIRED_PERMISSIONS).toEqual(['activeTab', 'scripting', 'sidePanel', 'storage']);
     expect(requiredManifestPermissions()).toEqual({
       permissions: ['activeTab', 'scripting', 'sidePanel', 'storage'],
-      host_permissions: ['http://127.0.0.1/*'],
+      host_permissions: ['http://127.0.0.1/*', 'https://*.supabase.co/*'],
     });
   });
 

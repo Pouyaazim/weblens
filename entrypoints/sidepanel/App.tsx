@@ -15,6 +15,8 @@ import { GeoTab } from '@/features/geo-intelligence/GeoTab';
 import { AuditTab } from '@/features/audit/AuditTab';
 import { ReportsTab } from '@/features/reports/ReportsTab';
 import { ExportPanel } from '@/features/reports/ExportPanel';
+import { SolutionsTab } from '@/features/solutions/SolutionsTab';
+import { ingestAnalysis, ingestFailure } from '@/services/cloud/ingest';
 import { downloadExport } from '@/services/reporting/export';
 import type { ExportSectionId } from '@/services/reporting/sections';
 import { SettingsTab } from '@/features/settings/SettingsTab';
@@ -28,7 +30,7 @@ const BenchmarkTab = lazy(() => import('@/features/reports/BenchmarkTab').then((
 const SiteAuditTab = lazy(() => import('@/features/technical-seo/SiteAuditTab').then((module) => ({ default: module.SiteAuditTab })));
 
 type SectionId = 'audit' | 'reports' | 'more';
-type DetailId = 'summary' | 'technical' | 'content' | 'geo' | 'review' | 'export';
+type DetailId = 'summary' | 'technical' | 'content' | 'geo' | 'solutions' | 'review' | 'export';
 type MoreId = 'menu' | 'site-audit' | 'benchmark' | 'settings';
 
 const ICONS = {
@@ -62,11 +64,12 @@ const DETAILS: Array<{ id: DetailId; label: string }> = [
   { id: 'technical', label: 'سئوی فنی' },
   { id: 'content', label: 'محتوا' },
   { id: 'geo', label: 'GEO' },
+  { id: 'solutions', label: 'راهکار' },
   { id: 'review', label: 'بازبینی' },
   { id: 'export', label: 'خروجی' },
 ];
 
-const DETAIL_EXPORT: Record<Exclude<DetailId, 'export'>, ExportSectionId> = {
+const DETAIL_EXPORT: Partial<Record<DetailId, ExportSectionId>> = {
   summary: 'summary',
   technical: 'technical',
   content: 'content',
@@ -131,6 +134,8 @@ export default function App() {
   const analyze = useCallback(async () => {
     setLoading();
     setStorageError(false);
+    const startedAt = new Date().toISOString();
+    let analyzedUrl = pageUrl;
     try {
       const active = (await browser.runtime.sendMessage({ type: 'weblens:active-tab' })) as ActiveTabResponse;
       const activeUrl = active?.ok ? active.url : null;
@@ -138,6 +143,7 @@ export default function App() {
         setError('خواندن این صفحه ممکن نشد. روی آیکون وب‌لنز در همین زبانه بزنید، بعد دوباره تحلیل را شروع کنید.');
         return;
       }
+      analyzedUrl = activeUrl;
       setPageUrl(activeUrl);
       const response = (await browser.runtime.sendMessage({ type: 'weblens:extract-page' })) as ExtractResponse;
       if (!response?.ok) {
@@ -151,11 +157,14 @@ export default function App() {
       if (settings.autoSaveReports) {
         await saveReport(analysis).catch(() => setStorageError(true));
       }
+      void ingestAnalysis(analysis, startedAt).catch(() => undefined);
       setSection('audit');
       setDetail('summary');
       setShowDetails(false);
     } catch (e) {
-      setError(toUserError(e instanceof Error ? e.message : 'خطای نامشخص در تحلیل صفحه'));
+      const message = toUserError(e instanceof Error ? e.message : 'خطای نامشخص در تحلیل صفحه');
+      setError(message);
+      void ingestFailure(analyzedUrl, message, startedAt).catch(() => undefined);
     }
   }, [setLoading, setResult, setError, settings.autoSaveReports, robotsText, sitemapText]);
 
@@ -296,15 +305,16 @@ export default function App() {
                     <strong>{result.title || 'بدون عنوان'}</strong>
                     <span className="mono ltr" dir="ltr" title={result.url}>{hostOf(result.url)}</span>
                   </div>
-                  {detail !== 'export' && (
+                  {DETAIL_EXPORT[detail] && (
                     <button
                       type="button"
                       className="lens-pdf-btn"
                       disabled={pdfBusy}
                       onClick={() => {
-                        if (pdfBusy) return;
+                        const section = DETAIL_EXPORT[detail];
+                        if (pdfBusy || !section) return;
                         setPdfBusy(true);
-                        void downloadExport(result, 'pdf', DETAIL_EXPORT[detail]).finally(() => setPdfBusy(false));
+                        void downloadExport(result, 'pdf', section).finally(() => setPdfBusy(false));
                       }}
                       title={`دریافت PDF بخش ${DETAILS.find((item) => item.id === detail)?.label}`}
                     >
@@ -366,6 +376,7 @@ export default function App() {
                     )}
                     {detail === 'content' && <ContentTab />}
                     {detail === 'geo' && <GeoTab />}
+                    {detail === 'solutions' && <SolutionsTab result={result} />}
               </div>
             )}
           </>

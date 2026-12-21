@@ -9,5 +9,7 @@ dist
 .pxxl-api-key
 coverage
 .benchmark/
+.tmp-verify/
+supabase/.temp/
 *.zip
 !docs/downloads/*.zip

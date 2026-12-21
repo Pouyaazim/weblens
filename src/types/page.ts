@@ -19,6 +19,8 @@ export interface ExtractedImage {
   hasSrcset?: boolean;
   /** آیا تصویر از یک اسکریپت/داده پویا آمده و src آن پس از رندر پر شده است. */
   dynamicSource?: boolean;
+  /** متن کوتاه اطراف تصویر برای راهکار Alt؛ در امتیازدهی استفاده نمی‌شود. */
+  nearbyText?: string;
 }
 
 export interface ExtractedLink {

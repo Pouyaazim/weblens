@@ -1,0 +1,16 @@
+.git/
+node_modules/
+.output/
+.wxt/
+coverage/
+dist/
+build/
+.env
+.env.*
+*.log
+src/
+entrypoints/
+tests/
+.github/
+*.md
+!docs/**

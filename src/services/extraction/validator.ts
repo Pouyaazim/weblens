@@ -66,6 +66,7 @@ export const PageDataSchema = z.object({
     loading: z.string().nullable().optional(),
     hasSrcset: z.boolean().optional(),
     dynamicSource: z.boolean().optional(),
+    nearbyText: z.string().max(280).optional(),
   })),
   links: z.array(z.object({ href: z.string(), text: z.string(), isInternal: z.boolean(), rel: z.string(), target: z.string().nullable() })),
   metas: z.array(z.object({ name: z.string(), property: z.string(), content: z.string() })),

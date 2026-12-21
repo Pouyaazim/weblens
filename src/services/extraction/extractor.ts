@@ -53,6 +53,7 @@ function extractImages(doc: Document): ExtractedImage[] {
       loading: img.getAttribute('loading'),
       hasSrcset: img.hasAttribute('srcset') || img.hasAttribute('data-srcset'),
       dynamicSource: !img.getAttribute('src') && Boolean(img.getAttribute('data-src')),
+      nearbyText: (img.closest('figure, p, li, article, section')?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 280),
     });
   });
   return out;

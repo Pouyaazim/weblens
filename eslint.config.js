@@ -3,7 +3,18 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['.output', '.wxt', 'node_modules', 'dist', 'weblens/**'] },
+  { ignores: ['.output', '.wxt', 'node_modules', 'dist', 'weblens/**', '.tmp-verify/**', 'supabase/**'] },
+  {
+    files: ['docs/**/*.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly', document: 'readonly', sessionStorage: 'readonly', localStorage: 'readonly',
+        fetch: 'readonly', location: 'readonly', Blob: 'readonly', URL: 'readonly',
+        IntersectionObserver: 'readonly', requestAnimationFrame: 'readonly',
+        setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly',
+      },
+    },
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

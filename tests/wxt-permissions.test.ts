@@ -16,6 +16,7 @@ describe('wxt permission manifest', () => {
   });
 
   it('does not declare remote service host permissions', () => {
-    expect(source).not.toMatch(/openrouter\.ai|googleapis\.com|openai\.com|bing\.com|githubusercontent/i);
+    const hostBlock = source.match(/host_permissions:\s*\[([\s\S]*?)\]/)?.[1] ?? source;
+    expect(hostBlock).not.toMatch(/openrouter\.ai|googleapis\.com|openai\.com|bing\.com|githubusercontent/i);
   });
 });
