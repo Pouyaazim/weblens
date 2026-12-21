@@ -4,7 +4,7 @@ import { shouldResetCycle } from '../../supabase/functions/_shared/cycle';
 import { assertPublicHttpUrl, imageFailureMessage } from '../../supabase/functions/_shared/ssrf';
 import { solutionRequestError } from '@/services/cloud/errors';
 import { runGateway } from '../../supabase/functions/_shared/gateway';
-import { needsVision, parseSolution } from '../../supabase/functions/_shared/solution-schema';
+import { needsVision, parseSolution, SOLUTION_SYSTEM, taskHint } from '../../supabase/functions/_shared/solution-schema';
 import { sameGuest } from '../../supabase/functions/_shared/access';
 import { groupSolutionIssues, needsVisionCheck, pageMainText, solutionContext } from '@/services/solutions/groups';
 import { buildSolutionPage } from '../../supabase/functions/_shared/solution-schema';
@@ -120,6 +120,14 @@ describe('platform guards', () => {
     }, fetchImpl);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.code).toBe('rejected');
+  });
+
+  it('asks for alt from the page section when an image is not inspected', () => {
+    expect(taskHint('seo.images.alt')).toContain('section heading');
+    expect(taskHint('seo.images.alt')).toContain('not attached');
+    expect(SOLUTION_SYSTEM).toContain('Never tell the user that an image was not received');
+    expect(SOLUTION_SYSTEM).toContain('Do not start alt with');
+    expect(SOLUTION_SYSTEM).not.toContain('never invent alt text unless the image was fetched');
   });
 
   it('shows a Persian message when a host rejects the solution request', () => {

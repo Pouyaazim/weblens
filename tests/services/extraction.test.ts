@@ -79,4 +79,13 @@ describe('Page Extraction', () => {
     expect(data.openGraph['og:title']).toBe('عنوان OG');
     expect(data.twitterCard['twitter:card']).toBe('summary');
   });
+
+  it('عنوان بخش تصویر را برای پیشنهاد Alt نگه می‌دارد', () => {
+    const doc = makeDoc(`<!DOCTYPE html><html><head><title>قهوه</title></head><body>
+      <section><h2>آسیاب مناسب</h2><p>آسیاب تیغه‌ای را کنار بگذارید.</p><img src="/mill.jpg"></section>
+    </body></html>`);
+    const data = extractPageData(doc, 'https://example.com/brew');
+    expect(data.images[0]?.sectionHeading).toBe('آسیاب مناسب');
+    expect(data.images[0]?.nearbyText).toContain('آسیاب');
+  });
 });

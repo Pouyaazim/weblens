@@ -39,6 +39,23 @@ function extractHeadings(doc: Document): ExtractedHeading[] {
   return out;
 }
 
+function imageSectionHeading(img: Element): string {
+  let node: Element | null = img.parentElement;
+  while (node && node !== img.ownerDocument.body) {
+    let sibling = node.previousElementSibling;
+    while (sibling) {
+      if (/^H[1-6]$/.test(sibling.tagName)) return (sibling.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 180);
+      const nested = [...sibling.querySelectorAll('h1,h2,h3,h4,h5,h6')].pop();
+      if (nested) return (nested.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 180);
+      sibling = sibling.previousElementSibling;
+    }
+    const own = node.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6');
+    if (own) return (own.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 180);
+    node = node.parentElement;
+  }
+  return '';
+}
+
 function extractImages(doc: Document): ExtractedImage[] {
   const out: ExtractedImage[] = [];
   doc.querySelectorAll('img').forEach((img) => {
@@ -54,6 +71,7 @@ function extractImages(doc: Document): ExtractedImage[] {
       hasSrcset: img.hasAttribute('srcset') || img.hasAttribute('data-srcset'),
       dynamicSource: !img.getAttribute('src') && Boolean(img.getAttribute('data-src')),
       nearbyText: (img.closest('figure, p, li, article, section')?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 280),
+      sectionHeading: imageSectionHeading(img),
     });
   });
   return out;

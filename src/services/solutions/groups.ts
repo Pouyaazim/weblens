@@ -64,6 +64,7 @@ function relatedImages(result: AnalysisResult, group: SolutionGroup) {
       src: image.src,
       fileName: image.src.split('?')[0]?.split('/').pop() ?? '',
       nearby: image.nearbyText ?? '',
+      section: image.sectionHeading ?? '',
       alt: image.alt,
     }));
 }

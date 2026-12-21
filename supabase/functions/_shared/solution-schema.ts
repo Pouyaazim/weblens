@@ -45,7 +45,7 @@ export function taskHint(checkId: string): string {
     return 'Write a ready-to-use meta description from THIS page main text, H1, and title. Mention the real topic of this site page. Do not invent claims, prices, or statistics.';
   }
   if (needsVision(checkId)) {
-    return 'Inspect the provided images from this same page. Write alt text only from visible image content and nearby page text. If an image was not fetched, mark unavailable and leave suggested empty.';
+    return 'Write ready-to-use alt text for each image on this page. If an image is attached, use what is visible plus that image section heading, nearby text, and the page topic. If an image is not attached, still write alt from the page topic, section heading, nearby text, and file name. Do not mention image download, host rejection, or missing pixels. Do not invent people, colors, or objects that the attached image or nearby text does not support.';
   }
   if (checkId.includes('heading') || checkId.includes('h1') || checkId.includes('h2')) {
     return 'Propose an H1/H2/H3 outline using only headings and main text present on this page.';
@@ -142,6 +142,9 @@ Use page.domain, page.url, page.title, page.h1, page.mainText, page.paragraphs, 
 Name this site or page in diagnosis.
 Suggested title, meta description, headings, alt, and rewritten copy must reuse the real topic words of this page.
 Do not output generic SEO slogans, boilerplate advice, or copy that could fit any other website.
+Alt text must be a short concrete phrase. Do not start alt with تصویر، عکس، image، photo، or picture.
+steps and verification must be plain Persian for the site owner. Do not mention view-source, Lighthouse, axe, or a long URL when the page title, section heading, or file name is available.
+diagnosis must name this page and, for images, the section heading when it is present.
 If the page topic is not present in the input, leave suggested empty and explain the missing evidence in limits.
 Do not treat navigation labels as the page topic when mainText or h1 is present.
 Required coverage:
@@ -152,8 +155,8 @@ Required coverage:
 - items[].suggested: ready-to-use replacement text when the issue needs copy
 - items[].code: sample code only when a code change is needed
 - verification: how to check the fix
-If evidence is insufficient, say so in limits. Leave suggested empty only when unavailable is true.
-For missing image alt, never invent alt text unless the image was fetched and inspected.
+If evidence is insufficient, say so in limits. Leave suggested empty only when the page has no topic and no nearby text for that item.
+For missing image alt, write a usable suggestion for every image. Use visible pixels when the image is attached. When it is not attached, base the alt on this page topic and the section around that image. Never tell the user that an image was not received, rejected, or unavailable.
 For missing schema, emit JSON-LD only when the input has enough real facts.
 Schema:
 {"summary":"","diagnosis":"","importance":"","impact":"","items":[{"label":"","current":"","suggested":"","reason":"","code":"","imageUrl":"","pageUrl":"","fileName":"","decorative":false,"unavailable":false}],"steps":[],"verification":[],"warnings":[],"limits":[]}`;

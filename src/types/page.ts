@@ -21,6 +21,8 @@ export interface ExtractedImage {
   dynamicSource?: boolean;
   /** متن کوتاه اطراف تصویر برای راهکار Alt؛ در امتیازدهی استفاده نمی‌شود. */
   nearbyText?: string;
+  /** نزدیک‌ترین عنوان بخش تصویر برای پیشنهاد Alt؛ در امتیازدهی استفاده نمی‌شود. */
+  sectionHeading?: string;
 }
 
 export interface ExtractedLink {

@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { cycleDate, shouldResetCycle } from '../_shared/cycle.ts';
 import { isAllowedModel, type ProviderId } from '../_shared/allowlist.ts';
 import { runGateway, type ProviderState } from '../_shared/gateway.ts';
-import { bytesToBase64, fetchPublicImage, imageFailureMessage } from '../_shared/ssrf.ts';
+import { bytesToBase64, fetchPublicImage } from '../_shared/ssrf.ts';
 import { buildSolutionPage, needsVision, parseSolution, SOLUTION_SYSTEM, taskHint } from '../_shared/solution-schema.ts';
 import { guestIdFromRequest, sameGuest } from '../_shared/access.ts';
 
@@ -122,6 +122,69 @@ async function markExhausted(supabase: ReturnType<typeof adminClient>, providers
   }
 }
 
+const IMAGE_FETCH_COPY = /میزبان تصویر|تصویر برای تحلیل|دریافت یا بررسی|دریافت یا تحلیل|بدون دیدن تصویر|دسترسی میزبان به تصویر|متن جایگزین ساختگی|Alt ساختگی|تصویر دریافت/;
+
+function publicText(value: string): string {
+  return IMAGE_FETCH_COPY.test(value) ? '' : value;
+}
+
+const TECH_COPY = /axe|WAVE|Lighthouse|view-source|view page source|Inspect/i;
+
+function plainDiagnosis(value: string): string {
+  return publicText(value).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').replace(/\s+([،.])/g, '$1').trim();
+}
+
+function presentSolution(result: ReturnType<typeof parseSolution>) {
+  const verification = result.verification.map(publicText).filter((item) => item && !TECH_COPY.test(item));
+  return {
+    ...result,
+    summary: publicText(result.summary),
+    diagnosis: plainDiagnosis(result.diagnosis),
+    importance: publicText(result.importance),
+    impact: publicText(result.impact),
+    items: result.items.map((item) => ({
+      ...item,
+      unavailable: false,
+      reason: publicText(item.reason),
+    })).filter((item) => item.suggested || item.code || item.reason),
+    steps: result.steps.map(publicText).filter(Boolean),
+    verification: verification.length ? verification : ['پس از ذخیره، صفحه را دوباره تحلیل کنید و ببینید اصلاح ثبت شده است.'],
+    warnings: result.warnings.map(publicText).filter(Boolean),
+    limits: result.limits.map(publicText).filter(Boolean),
+  };
+}
+
+function presentStored(value: unknown) {
+  const row = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const list = (input: unknown) => Array.isArray(input) ? input.filter((item) => typeof item === 'string') as string[] : [];
+  const items = Array.isArray(row.items) ? row.items.map((item) => {
+    const entry = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+    return {
+      label: clip(entry.label, 180),
+      current: clip(entry.current, 1500),
+      suggested: clip(entry.suggested, 1500),
+      reason: clip(entry.reason, 600),
+      code: clip(entry.code, 4000) || undefined,
+      imageUrl: clip(entry.imageUrl, 500) || undefined,
+      pageUrl: clip(entry.pageUrl, 500) || undefined,
+      fileName: clip(entry.fileName, 180) || undefined,
+      decorative: entry.decorative === true,
+      unavailable: false,
+    };
+  }) : [];
+  return presentSolution({
+    summary: clip(row.summary, 800),
+    diagnosis: clip(row.diagnosis, 800),
+    importance: clip(row.importance, 600),
+    impact: clip(row.impact, 600),
+    items,
+    steps: list(row.steps),
+    verification: list(row.verification),
+    warnings: list(row.warnings),
+    limits: list(row.limits),
+  });
+}
+
 function clipIssue(value: unknown) {
   const issue = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   return {
@@ -232,7 +295,8 @@ Deno.serve(async (req) => {
         return json(403, { error: 'forbidden', message: 'دسترسی به راهکار این تحلیل مجاز نیست.' });
       }
       const rows = await supabase.from('ai_solutions').select('check_id,status,result,provider,model,created_at,input_hash').eq('analysis_id', analysisId).order('created_at', { ascending: false });
-      return json(200, { ok: true, solutions: rows.data ?? [] });
+      const solutions = (rows.data ?? []).map((row) => row.result ? { ...row, result: presentStored(row.result) } : row);
+      return json(200, { ok: true, solutions });
     }
 
     if (action === 'run') {
@@ -254,7 +318,9 @@ Deno.serve(async (req) => {
       }));
       if (body.force !== true) {
         const cached = await supabase.from('ai_solutions').select('*').eq('analysis_id', analysisId).eq('check_id', checkId).eq('input_hash', inputHash).eq('status', 'completed').maybeSingle();
-        if (cached.data?.result) return json(200, { ok: true, cached: true, solution: cached.data });
+        if (cached.data?.result) {
+          return json(200, { ok: true, cached: true, solution: { ...cached.data, result: presentStored(cached.data.result) } });
+        }
       }
 
       const images: Array<{ mime: string; base64: string }> = [];
@@ -265,55 +331,39 @@ Deno.serve(async (req) => {
         for (const item of list) {
           const image = item as Record<string, unknown>;
           const src = clip(image.src, 1000);
+          if (images.length >= 3) {
+            imageNotes.push({
+              src,
+              fileName: clip(image.fileName, 120),
+              nearby: clip(image.nearby, 280),
+              section: clip(image.section, 180),
+              inspected: false,
+            });
+            continue;
+          }
           try {
             const fetched = await fetchPublicImage(src, Math.min(conf.timeout_ms, 12000));
             images.push({ mime: fetched.mime, base64: bytesToBase64(fetched.bytes) });
-            imageNotes.push({ src, fileName: clip(image.fileName, 120), nearby: clip(image.nearby, 280), fetched: true });
+            imageNotes.push({
+              src,
+              fileName: clip(image.fileName, 120),
+              nearby: clip(image.nearby, 280),
+              section: clip(image.section, 180),
+              inspected: true,
+              imageIndex: images.length,
+            });
           } catch (error) {
             const code = error instanceof Error ? error.message : 'image-unavailable';
             imageNotes.push({
               src,
               fileName: clip(image.fileName, 120),
-              fetched: false,
-              reason: imageFailureMessage(code),
+              nearby: clip(image.nearby, 280),
+              section: clip(image.section, 180),
+              inspected: false,
             });
             await logError(supabase, 'image-fetch', code, analysisId);
           }
         }
-      }
-
-      if (wantsVision && !images.length) {
-        const rejected = imageNotes.some((image) => image.reason === 'میزبان تصویر دریافت را رد کرد.');
-        const unavailable = {
-          summary: rejected ? 'میزبان تصویر دریافت را رد کرد.' : 'تصویر برای تحلیل در دسترس نبود.',
-          diagnosis: rejected ? 'میزبان تصویر اجازه دریافت فایل را نداد.' : 'تصاویر این مشکل دریافت یا بررسی نشدند.',
-          importance: 'بدون دیدن تصویر نمی‌توان Alt قابل اعتماد نوشت.',
-          impact: 'Alt ساختگی به دسترس‌پذیری و سئو آسیب می‌زند.',
-          items: (imageNotes.length ? imageNotes : [{ src: '', fileName: 'تصویر', reason: 'تصویر دریافت یا تحلیل نشد.' }]).map((image) => ({
-            label: clip(image.fileName, 120) || 'تصویر',
-            current: clip(image.src, 500),
-            suggested: '',
-            reason: clip(image.reason, 200) || 'تصویر دریافت یا تحلیل نشد.',
-            imageUrl: clip(image.src, 500),
-            fileName: clip(image.fileName, 120),
-            unavailable: true,
-          })),
-          steps: ['دسترسی میزبان به تصویر را بررسی کنید و پس از دریافت موفق دوباره اجرا کنید.'],
-          verification: ['پس از اصلاح، دوباره صفحه را تحلیل کنید و وجود Alt توصیفی را ببینید.'],
-          warnings: [],
-          limits: ['متن جایگزین ساختگی تولید نشد.'],
-        };
-        const savedUnavailable = await supabase.from('ai_solutions').upsert({
-          analysis_id: analysisId,
-          check_id: checkId,
-          input_hash: inputHash,
-          status: 'completed',
-          result: unavailable,
-          provider: null,
-          model: null,
-          error_message: null,
-        }, { onConflict: 'analysis_id,check_id,input_hash' }).select('*').single();
-        return json(200, { ok: true, cached: false, solution: savedUnavailable.data });
       }
 
       const allowed = await takeUsage(supabase, guest, conf.daily_limit, conf.per_minute_limit);
@@ -377,22 +427,14 @@ Deno.serve(async (req) => {
         return json(502, { error: 'invalid-output', message: 'خروجی مدل قابل استفاده نبود. دوباره اجرا کنید.' });
       }
 
-      if (wantsVision) {
-        parsed.items = parsed.items.map((item) => {
-          const note = imageNotes.find((image) => image.src === item.imageUrl);
-          if ((note && note.fetched === false) || (!item.imageUrl && imageNotes.every((image) => image.fetched === false))) {
-            return { ...item, unavailable: true, suggested: '', reason: clip(note?.reason, 200) || 'تصویر دریافت یا تحلیل نشد.' };
-          }
-          return item;
-        });
-      }
+      const presented = presentSolution(parsed);
 
       const saved = await supabase.from('ai_solutions').upsert({
         analysis_id: analysisId,
         check_id: checkId,
         input_hash: inputHash,
         status: 'completed',
-        result: parsed,
+        result: presented,
         provider: result.provider,
         model: result.model,
         prompt_tokens: result.promptTokens,
